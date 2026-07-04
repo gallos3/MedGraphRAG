@@ -1,0 +1,306 @@
+[
+  {
+    "id": 1,
+    "question": ["πόσες αναθέτουσες αρχές έχω;", "πόσους αναθέτοντες φορείς έχω;",
+    "πόσους φορείς του δημοσίου έχω;", "πόσυς δημόσιους φορείς έχω;", "πόσες δημόσιες υπηρεσίες έχω;",
+    "πόσοι ανέθεσαν;", "how many contracting authorities have I?", "how many public bodies have I?"],
+    "query": "MATCH (a:Authority) RETURN count(a) AS ο_αριθμός_των_αναθετουσών_αρχών_είναι"
+  },
+  {
+    "id": 2,
+    "question": ["πόσες εταιρίες έχω;", "πόσους οικονομικούς φορείς έχω;", "πόσους ιδιώτες έχω", "πόσες επιχειρήσεις έχω;", "how many companies have I?", 
+    "how many economic operators have I?"],
+    "query": "MATCH (c:Company) RETURN count(c) AS ο_αριθμός_των_εταιρειών_ειναι"
+  },
+  {
+    "id": 3,
+    "question": ["πόσες συμβάσεις έχω;", "πόσα συμβόλαια έχω;", "πόσες αναθέσεις έγιναν;", "πόσες δημόσιες συμβάσεις έχω;", "how many contracts have I?", 
+    "how many awards have I?"],
+    "query": "MATCH (c:Contract) RETURN count(c) AS ο_αριθμός_των_συμβάσεων_ειναι"
+  },
+  {
+    "id": 4,
+    "questions": [
+    "πόσες απευθείας αναθέσεις έχω",
+    "πόσες διαδικασίες απευθείας ανάθεσης έχω",
+    "πόσες συνοπτικές διαδικασίες έχω",
+    "πόσους συνοπτικούς διαγωνισμούς έχω",
+    "πόσες ανοικτές διαδικασίες έχω",
+    "πόσους ανοικτούς διαγωνισμούς έχω",
+    "πόσες διαπραγματεύσεις χωρίς προηγούμενη δημοσίευση έχω",
+    "πόσες ανταγωνιστικές διαδικασίες με διαπραγμάτευση έχω"
+  ],
+  "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS toLower($procedure) RETURN p.description, count(c) AS πλήθος"
+  },
+  {
+    "id": 5,
+    "question": ["ποια είναι η συνολική αξία των απευθείας αναθέσεων;", "which is the value of direct awards?", 
+    "ποια η συνολική αξία των αναθέσεων σε εταιρεία της επιλογής μου"],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS 'direct award' AND c.Value IS NOT NULL RETURN sum(toFloat(c.Value)) AS το_συνολικό_κόστος_των_απευθείας_αναθέσεων_ειναι"
+  },
+  {
+    "id": 6,
+    "question": ["δώσε μου τις top 5 αναθέτουσες αρχές που έκαναν τις πιο πολλές απευθείας αναθέσεις;", 
+    "ποιες ειναι οι 5 αναθετουσες αρχές με τις περισσότερες απευθείας αναθέσεις;", "τοπ 5 αναθέτουσες αρχές σε απευθείας αναθέσεις", 
+    "τοπ 5 υπηρεσίες σε απευθείας αναθέσεις", "ποιες ειναι οι 5 υπηρεσίες με τις περισσότερες απευθείας αναθέσεις", "ποιοι 5 έκαναν τις περισσότερες απυθείας αναθέσεις;",
+    "πόσες αναθέτουσες αρχές έχω;", "top 5 contracting authorities with the more direct awards"],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS \"direct award\" RETURN a.name AS Authority, count(c) AS total_direct_awards ORDER BY total_direct_awards DESC LIMIT 5"
+  },
+  {
+    "id": 7,
+      "question": ["πόσες συμβάσεις έχει η {αναθέτουσα}","πόσες συμβάσεις έχει το {αναθέτουσα}", "how many contracts {Authority} have?"],
+      "query": "MATCH (a:Authority) WHERE toLower(a.name) CONTAINS toLower($name) WITH a MATCH (a)-[:BUY]->(c:Contract) RETURN count(c) AS συμβάσεις"
+  },
+  {
+    "id": 8,
+    "question": "πόσες εταιρίες συμμετείχαν σε συμβάσεις με απευθείας ανάθεση;",
+    "query": "MATCH (co:Company)-[:SELLS]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS \"direct award\" RETURN count(DISTINCT co) AS Σύνολο_εταιρειών"
+  },
+  {
+    "id": 9,
+    "question": "Ποια η συνολική αξία όλων των συμβάσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE c.Value IS NOT NULL RETURN sum(toFloat(c.Value)) AS Συνολική_αξία_των_συμβάσεων"
+  },
+  {
+    "id": 10,
+    "question": "Ποια είναι η μέση τιμή της αξίας των συμβάσεων με απευθείας ανάθεση;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS 'direct award' AND c.Value IS NOT NULL RETURN round(avg(toFloat(c.Value)), 2) AS Μέση_αξία_συμβάσεων_με_απευθείας_ανάθεση"
+  },
+  {
+    "id": 11,
+    "question": "πόσες διαφορετικές διαδικασίες ανάθεσης υπάρχουν;",
+    "query": "MATCH (p:ProcedureType) RETURN count(p) AS Σύνολο_διαδικασιών_ανάθεσης"
+  },
+  {
+    "id": 12,
+    "question": "δώσε μου τις 10 εταιρίες με τις περισσότερες συμβάσεις",
+    "query": "MATCH (co:Company)-[:SELLS]-(c:Contract) RETURN co.name AS company, count(c) AS total_contracts ORDER BY total_contracts DESC LIMIT 10"
+  },
+  {
+    "id": 13,
+    "question": "πόσες συμβάσεις υπογράφηκαν το 2024;",
+    "query": "MATCH (c:Contract) WHERE trim(toString(c.signed_date)) STARTS WITH '2024' RETURN count(c) AS το_2024_υπεγράφησαν"
+  },
+  {
+    "id": 14,
+    "question": "πόσες συμβάσεις υπογράφηκαν το 2023",
+    "query": "MATCH (c:Contract) WHERE trim(toString(c.signed_date)) STARTS WITH '2023' RETURN count(c) AS το_2023_υπεγράφησαν"
+  },
+  {
+    "id": 15,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος απευθείας αναθέσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS 'direct award' RETURN a.name AS `Αναθέτουσα Αρχή`, count(c) AS `Πλήθος Αναθέσεων` ORDER BY `Πλήθος Αναθέσεων` DESC LIMIT 10"
+  },
+  {
+    "id": 16,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε συνολική αξία απευθείας αναθέσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS 'direct award' AND c.Value IS NOT NULL RETURN a.name AS Αναθέτουσα_Αρχή, a.Authority_code AS Κωδικός_Αναθέτουσας_Αρχής, sum(toFloat(c.Value)) AS Ευρώ ORDER BY Ευρώ DESC LIMIT 10"
+  },
+  {
+    "id": 17,
+    "question": "ποιες είναι οι Top10 αναθέτουσες αρχές με την υψηλότερη μέση τιμή σε απευθείας αναθέσεις;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS 'direct award' AND c.Value IS NOT NULL RETURN a.name AS Αναθέτουσα_Αρχή, a.Authority_code AS Κωδικός_Αναθέτουσας_Αρχής, avg(toFloat(c.Value)) AS μέση_αξία ORDER BY μέση_αξία DESC LIMIT 10"
+  },
+  {
+    "id": 18,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές με το μεγαλύτερο ποσοστό απευθείας αναθέσεων σε σχέση με το σύνολο των αναθέσεων των συμβάσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WITH a, count(c) AS total_contracts, count(CASE WHEN toLower(proc.description) CONTAINS 'direct award' THEN 1 END) AS direct_awards RETURN a.name AS Authority, a.Authority_code AS code, toFloat(direct_awards) / total_contracts AS direct_award_ratio ORDER BY direct_award_ratio DESC LIMIT 10"
+  },
+  {
+    "id": 19,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος αναθέσεων με συνοπτικό διαγωνισμό;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS \"summary tender\" WITH a, count(c) AS summary_tenders RETURN a.name AS Authority, a.Authority_code AS code, summary_tenders ORDER BY summary_tenders DESC LIMIT 10"
+  },
+  {
+    "id": 20,
+    "question": "Ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος απευθείας αναθέσεων λόγω covid-19;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS \"direct award\" AND toLower(proc.description) CONTAINS \"covid\" WITH a, a.Authority_code AS code, count(c) AS covid_direct_awards RETURN a.name AS Authority, a.Authority_code AS code, covid_direct_awards ORDER BY covid_direct_awards DESC LIMIT 10"
+  },
+  {
+    "id": 21,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος διαπραγμάτευσης χωρίς προηγούμενη δημοσίευση λόγω covid-19;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS \"negotiation\" AND toLower(proc.description) CONTAINS \"covid\" WITH a, a.Authority_code AS code, count(c) AS covid_negotiations RETURN a.name AS Authority, a.Authority_code AS code, covid_negotiations ORDER BY covid_negotiations DESC LIMIT 10"
+  },
+  {
+    "id": 22,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος διαπραγμάτευσης χωρίς προηγούμενη δημοσίευση;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(proc:ProcedureType) WHERE toLower(proc.description) CONTAINS \"negotiation\" WITH a, count(c) AS total_negotiations RETURN a.name AS Authority, a.Authority_code AS code, total_negotiations ORDER BY total_negotiations DESC LIMIT 10"
+  },
+  {
+    "id": 23,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος τροποιητικών συμβάσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE toInteger(c.modified)= 1 WITH a, count(c) AS modified_contracts RETURN a.name AS Authority, a.Authority_code AS code, modified_contracts ORDER BY modified_contracts DESC LIMIT 10"
+  },
+  {
+    "id": 24,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος παρατάσεων συμβάσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE toInteger(c.extended) = 1 WITH a, count(c) AS extended_contracts RETURN a.name AS Authority, a.Authority_code AS code, extended_contracts ORDER BY extended_contracts DESC LIMIT 10"
+  },
+  {
+    "id": 25,
+    "question": "ποιες είναι οι top10 αναθέτουσες αρχές σε πλήθος συγχρηματοδοτούμενων συμβάσεων;",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE toInteger(c.espa_funding) = 1 WITH a, a.Authority_code AS code, count(c) AS espa_contracts RETURN a.name AS Authority, a.Authority_code AS code, espa_contracts ORDER BY espa_contracts DESC LIMIT 10"
+  },
+  {
+    "id": 26,
+    "questions": ["πόσες {τύπος} εκανε η {αναθέτουσα} το {έτος}",
+    "πόσες {τύπος} διαδικασίες έχει κάνει η {αναθέτουσα} το {έτος}",
+    "πόσες {τύπος} έχει το {αναθέτουσα} το {έτος}", "πόσες {τύπος} είχε το {αναθέτουσα} το {έτος}"],
+  "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(a.name) CONTAINS toLower($name) AND toLower(p.description) CONTAINS toLower($procedure) AND toString(c.signed_date) STARTS WITH $year RETURN count(c) AS Πλήθος"
+  },
+  {
+    "id": 27,
+    "question": "δώσε μου το ποσοστό των απευθείας αναθέσεων που έχει κάνει το ΑΧΕΠΑ σε σχέση με τις συνολικές αναθέσεις που έχει κάνει",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE toLower(a.name) CONTAINS 'αχεπα' WITH a, count(c) AS total_contracts MATCH (a)-[:BUY]->(c2:Contract)-[:HAS_TYPE]->(p:ProcedureType) WHERE toLower(p.description) CONTAINS 'direct award' WITH total_contracts, count(c2) AS direct_awards RETURN toFloat(direct_awards) / toFloat(total_contracts) * 100 AS direct_award_percentage",
+    "graph": false
+  },
+  {
+    "id": 28,
+    "question": "Δείξε μου το γράφημα με τις 5 αναθέτουσες αρχές με τις περισσότερες απευθείας αναθέσεις",
+    "query":  "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType)\nWHERE toLower(p.description) CONTAINS \"direct award\"\nWITH a, count(c) AS total\nORDER BY total DESC\nLIMIT 5\nWITH collect(a) AS topAuthorities\nUNWIND topAuthorities AS auth\nMATCH path=(auth)-[:BUY]->(c:Contract)-[:HAS_TYPE]->(p:ProcedureType)\nRETURN path",
+    "graph": true
+  },
+  {
+    "id": 29,
+    "question": "Δείξε μου το γράφημα με τις 5 εταιρείες που έχουν τις περισσότερες απευθείας αναθέσεις",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:SELLS]-(co:Company), (c)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS \"direct award\" RETURN a,c,co DESC LIMIT 5",
+    "graph": true
+  },
+  {
+    "id": 30,
+    "question": "Δείξε μου τις 5 κατηγορίες συμβάσεων με τις περισσότερες απευθείας αναθέσεις",
+    "query": "MATCH (c:Contract)-[:HAS_TYPE]-(ct:ContractType), (c)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS \"direct award\" RETURN ct, count(c) AS total_direct_awards ORDER BY total_direct_awards DESC LIMIT 5",
+    "graph": true
+  },
+  {
+    "id": 31,
+    "question": "ποιος είναι ο λόγος των απευθείας αναθέσεων με τις συμβάσεις",
+    "query": "MATCH (c:Contract) WITH count(c) AS total_contracts MATCH (c2:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS 'direct award' WITH total_contracts, count(c2) AS direct_awards RETURN toFloat(direct_awards) / toFloat(total_contracts) * 100 AS Το_ποσοστό_είναι"
+  }, 
+  {
+    "id":32,
+    "question":"Δείξε μου το γραφημα με τις απευθείας αναθέσεις του ΑΧΕΠΑ",
+    "query":"MATCH b=(a:Authority)-[r1:BUY]-(c:Contract)-[r2:HAS_TYPE]-(p:ProcedureType) WHERE toLower(p.description) CONTAINS 'direct award' AND toLower(a.name) CONTAINS 'αχεπα' RETURN a, r1, c, r2, p"
+  },
+  {
+    "id": 33,
+    "question": [
+      "πόσες απευθείας αναθέσεις έχει η {αναθέτουσα}",
+      "πόσες απευθείας αναθέσεις έκανε η {αναθέτουσα}",
+      "πόσες απευθείας αναθέσεις έχει το {αναθέτουσα}",
+      "απευθείας αναθέσεις της {αναθέτουσα}",
+      "how many direct awards has {Authority}"
+    ],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(a.name) CONTAINS toLower($name) AND toLower(p.description) CONTAINS 'direct award' RETURN count(c) AS απευθείας_αναθέσεις"
+  },
+  {
+    "id": 34,
+    "question": [
+      "πόσες απευθείας αναθέσεις έχει η {αναθέτουσα} το {έτος}",
+      "πόσες απευθείας αναθέσεις έκανε η {αναθέτουσα} το {έτος}",
+      "απευθείας αναθέσεις της {αναθέτουσα} το {έτος}",
+      "direct awards of {Authority} in {year}"
+    ],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(a.name) CONTAINS toLower($name) AND toLower(p.description) CONTAINS 'direct award' AND trim(toString(c.signed_date)) STARTS WITH $year RETURN count(c) AS απευθείας_αναθέσεις"
+  },
+  {
+    "id": 35,
+    "question": [
+      "ποια η αξία απευθείας αναθέσεων της {αναθέτουσα}",
+      "ποια η συνολική αξία απευθείας αναθέσεων της {αναθέτουσα}",
+      "πόσα ξόδεψε σε απευθείας αναθέσεις η {αναθέτουσα}",
+      "what is the value of direct awards for {Authority}"
+    ],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(a.name) CONTAINS toLower($name) AND toLower(p.description) CONTAINS 'direct award' AND c.Value IS NOT NULL RETURN sum(toFloat(c.Value)) AS συνολική_αξία_απευθείας_αναθέσεων"
+  },
+  {
+    "id": 36,
+    "question": [
+      "ποιες εταιρείες πήραν απευθείας αναθέσεις από {αναθέτουσα}",
+      "σε ποιες εταιρείες έδωσε απευθείας αναθέσεις η {αναθέτουσα}",
+      "ανάδοχοι απευθείας αναθέσεων της {αναθέτουσα}",
+      "top contractors of {Authority}"
+    ],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:SELLS]-(co:Company), (c)-[:HAS_TYPE]-(p:ProcedureType) WHERE toLower(a.name) CONTAINS toLower($name) AND toLower(p.description) CONTAINS 'direct award' RETURN co.name AS Ανάδοχος, count(c) AS Πλήθος, sum(toFloat(c.Value)) AS Αξία ORDER BY Πλήθος DESC LIMIT 10"
+  },
+  {
+    "id": 37,
+    "question": [
+      "πόσες συμβάσεις έχει η {αναθέτουσα} το {έτος}",
+      "πόσες συμβάσεις έκανε η {αναθέτουσα} το {έτος}",
+      "συμβάσεις της {αναθέτουσα} το {έτος}",
+      "contracts of {Authority} in {year}"
+    ],
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE toLower(a.name) CONTAINS toLower($name) AND trim(toString(c.signed_date)) STARTS WITH $year RETURN count(c) AS συμβάσεις"
+  },
+  {
+  "id": 70,
+  "question": "Δώσε πλήθος και αξία συμβάσεων ανά διαδικασία ανάθεσης για μια αρχή",
+  "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE toLower(a.name) CONTAINS toLower($name) AND trim(toString(c.signed_date)) STARTS WITH $year RETURN c.procedure AS procedure, count(*) AS count, sum(toFloat(c.Value)) AS value"
+  },
+  {
+    "id": 101,
+    "question": "1α. Απευθείας αναθέσεις > 30.000€ (εκτός εξαιρούμενων CPV)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND NOT c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND toFloat(c.Value) > 30000 AND trim(toString(c.signed_date)) STARTS WITH $year RETURN a.name AS Αναθέτουσα_Αρχή, c.cpv AS CPV, c.Value AS Ποσό"
+  },
+  {
+    "id": 102,
+    "question": "1β. Απευθείας αναθέσεις > 60.000€ (για εξαιρούμενους CPV)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND toFloat(c.Value) > 60000 AND trim(toString(c.signed_date)) STARTS WITH $year RETURN a.name AS Αναθέτουσα_Αρχή, c.cpv AS CPV, c.Value AS Ποσό"
+  },
+  {
+    "id": 103,
+    "question": "2α. Σύνολο ανά CPV > 30.000€ (εκτός εξαιρούμενων)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND NOT c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, c.cpv AS CPV, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 30000 RETURN Αναθέτουσα_Αρχή, CPV, Σύνολο"
+  },
+  {
+    "id": 104,
+    "question": "2β. Σύνολο ανά CPV > 60.000€ (εξαιρούμενοι)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, c.cpv AS CPV, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 60000 RETURN Αναθέτουσα_Αρχή, CPV, Σύνολο"
+  },
+  {
+    "id": 105,
+    "question": "4α. Σύνολο ανά CPV-5 > 30.000€ (εκτός εξαιρούμενων)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND NOT c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, substring(c.cpv, 0, 5) AS CPV5, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 30000 RETURN Αναθέτουσα_Αρχή, CPV5, Σύνολο"
+  },
+  {
+    "id": 106,
+    "question": "4β. Σύνολο ανά CPV-5 > 60.000€ (εξαιρούμενοι)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, substring(c.cpv, 0, 5) AS CPV5, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 60000 RETURN Αναθέτουσα_Αρχή, CPV5, Σύνολο"
+  },
+  {
+    "id": 107,
+    "question": "5α. Σύνολο ανά Ανάδοχο > 30.000€ (εκτός εξαιρούμενων)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:SELLS]-(co:Company), (c)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND NOT c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, co.name AS Ανάδοχος, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 30000 RETURN Αναθέτουσα_Αρχή, Ανάδοχος, Σύνολο"
+  },
+  {
+    "id": 108,
+    "question": "5β. Σύνολο ανά Ανάδοχο > 60.000€ (εξαιρούμενοι)",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:SELLS]-(co:Company), (c)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS \"direct award\" AND c.cpv IN [\"45000000\", \"45100000\", \"45110000\", \"45120000\", \"45200000\", \"45210000\", \"45261000\", \"45212212\", \"45240000\", \"45240000\", \"45250000\", \"45262000\", \"45300000\", \"45213316\", \"45310000\", \"45316000\", \"45320000\", \"45330000\", \"45234115\", \"45316000\",\"45340000\", \"45400000\", \"45410000\", \"45420000\", \"45430000\", \"45440000\", \"45212212\", \"45450000\", \"45500000\", \"75200000\", \"75231200\", \"75231240\", \"79611000\", \"79622000\"] AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, co.name AS Ανάδοχος, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 60000 RETURN Αναθέτουσα_Αρχή, Ανάδοχος, Σύνολο"
+  },
+  {
+    "id": 109,
+    "question": "1. Απευθείας αναθέσεις > 30.000€ ανά Αναθέτουσα Αρχή",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS 'direct award' AND toFloat(c.Value) > 30000 AND trim(toString(c.signed_date)) STARTS WITH $year RETURN a.name AS Αναθέτουσα_Αρχή, c.Value AS Ποσό, c.Contract_REF AS Σύμβαση"
+  },
+  {
+    "id": 110,
+    "question": "2. Αθροιστική αξία απευθείας αναθέσεων > 30.000€ προς τον ίδιο ανάδοχο",
+    "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:SELLS]-(co:Company), (c)-[:HAS_TYPE]-(pt:ProcedureType) WHERE toLower(pt.description) CONTAINS 'direct award' AND trim(toString(c.signed_date)) STARTS WITH $year WITH a.name AS Αναθέτουσα_Αρχή, co.name AS Ανάδοχος, sum(toFloat(c.Value)) AS Σύνολο WHERE Σύνολο > 30000 RETURN Αναθέτουσα_Αρχή, Ανάδοχος, Σύνολο"
+  },
+  {
+  "id": 201,
+  "question": "Σύνολο αναθέσεων & αξία για αρχή",
+  "query": "MATCH (a:Authority)-[:BUY]-(c:Contract) WHERE a.name = $name AND trim(toString(c.signed_date)) STARTS WITH $year RETURN count(c) AS total, sum(toFloat(c.Value)) AS total_value"
+},
+{
+  "id": 202,
+  "question": "Πλήθος αναθέσεων ανά διαδικασία για αρχή",
+  "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE a.name = $name AND trim(toString(c.signed_date)) STARTS WITH $year RETURN p.description AS name, count(c) AS count ORDER BY count DESC"
+},
+{
+  "id": 203,
+  "question": "Αξία αναθέσεων ανά διαδικασία για αρχή",
+  "query": "MATCH (a:Authority)-[:BUY]-(c:Contract)-[:HAS_TYPE]-(p:ProcedureType) WHERE a.name = $name AND trim(toString(c.signed_date)) STARTS WITH $year RETURN p.description AS name, sum(toFloat(c.Value)) AS amount ORDER BY amount DESC"
+}
+]

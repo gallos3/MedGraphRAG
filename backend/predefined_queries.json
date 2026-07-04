@@ -1,0 +1,92 @@
+[
+    {
+        "id": "symptoms_of_disease",
+        "description": "Βρίσκει τα συμπτώματα μιας ασθένειας",
+        "patterns": [
+            "τι συμπτώματα έχει η $name",
+            "ποιες είναι οι ενδείξεις για $name",
+            "με τι συμπτώματα εμφανίζεται η $name",
+            "symptoms of $name"
+        ],
+        "cypher": "MATCH (d:Disease {name: $name})-[:PRESENTS_WITH]->(s:Symptom) RETURN s.name as Symptom",
+        "output_type": "text"
+    },
+    {
+        "id": "diseases_from_symptom",
+        "description": "Βρίσκει ασθένειες που προκαλούν ένα συγκεκριμένο σύμπτωμα",
+        "patterns": [
+            "ποιες ασθένειες προκαλούν $name",
+            "τι μπορεί να είναι αν έχω $name",
+            "διαφορική διάγνωση για $name",
+            "causes of $name",
+            "diseases presenting with $name"
+        ],
+        "cypher": "MATCH (d:Disease)-[:PRESENTS_WITH]->(s:Symptom) WHERE s.name CONTAINS $name RETURN d.name as Disease",
+        "output_type": "text"
+    },
+    {
+        "id": "treatment_for_disease",
+        "description": "Βρίσκει φάρμακα/θεραπείες για μια ασθένεια",
+        "patterns": [
+            "πώς θεραπεύεται η $name",
+            "τι φάρμακα δίνουμε για $name",
+            "αγωγή για $name",
+            "θεραπεία για $name",
+            "treatment for $name",
+            "drugs for $name"
+        ],
+        "cypher": "MATCH (d:Disease {name: $name})-[:TREATED_BY]->(dr:Drug) RETURN dr.name as Drug",
+        "output_type": "text"
+    },
+    {
+        "id": "exams_for_disease",
+        "description": "Βρίσκει εξετάσεις για τη διάγνωση μιας ασθένειας",
+        "patterns": [
+            "τι εξετάσεις γίνονται για $name",
+            "πώς διαγιγνώσκεται η $name",
+            "διαγνωστικές εξετάσεις για $name",
+            "how to diagnose $name",
+            "exams for $name"
+        ],
+        "cypher": "MATCH (d:Disease {name: $name})-[:DIAGNOSED_BY]->(e:Exam) RETURN e.name as Exam",
+        "output_type": "text"
+    },
+    {
+        "id": "drug_indications",
+        "description": "Βρίσκει τις ενδείξεις (ασθένειες) που θεραπεύει ένα φάρμακο",
+        "patterns": [
+            "για ποιες ασθένειες δίνουμε $name",
+            "τι θεραπεύει το $name",
+            "γιατί να πάρω $name",
+            "indications for $name",
+            "what does $name treat"
+        ],
+        "cypher": "MATCH (d:Disease)-[:TREATED_BY]->(dr:Drug) WHERE dr.name CONTAINS $name RETURN d.name as Disease",
+        "output_type": "text"
+    },
+    {
+        "id": "articles_for_disease",
+        "description": "Βρίσκει άρθρα στο PubMed που υποστηρίζουν μια ασθένεια",
+        "patterns": [
+            "βρες μου έρευνες για $name",
+            "άρθρα για $name",
+            "τι λέει η βιβλιογραφία για $name",
+            "pubmed articles for $name"
+        ],
+        "cypher": "MATCH (a:PubMedArticle)-[:SUPPORTS]->(d:Disease {name: $name}) RETURN a.title as Title, a.year as Year, a.pmid as PMID",
+        "output_type": "text"
+    },
+    {
+        "id": "disease_subgraph",
+        "description": "Επιστρέφει όλο το γράφο για μια ασθένεια",
+        "patterns": [
+            "δείξε μου το γράφο για την $name",
+            "γράφος για $name",
+            "οπτικοποίηση για $name",
+            "graph of $name",
+            "show network for $name"
+        ],
+        "cypher": "MATCH p=(d:Disease {name: $name})-[r]-(target) RETURN p",
+        "output_type": "graph"
+    }
+]

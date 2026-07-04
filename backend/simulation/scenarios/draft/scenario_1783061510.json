@@ -1,0 +1,91 @@
+{
+  "scenario_id": "scenario_1783061510",
+  "versions": {
+    "scenario_version": "1.0.0",
+    "guideline_version": "2024",
+    "review_version": "0.0.1"
+  },
+  "title": "NSTEMI Case",
+  "governance": {
+    "validation_status": "draft",
+    "clinical_review": {
+      "reviewer": "Pending",
+      "status": "pending",
+      "timestamp": ""
+    },
+    "evidence_review": {
+      "reviewer": "Pending",
+      "status": "pending",
+      "timestamp": ""
+    },
+    "approval_history": [
+      {
+        "status": "draft",
+        "timestamp": 1783061510.4904933,
+        "actor": "Authoring Pipeline"
+      }
+    ]
+  },
+  "ground_truth": {
+    "true_diagnosis": "Acute NSTEMI",
+    "disease_severity": "High risk",
+    "culprit_lesion": "Primary vessel",
+    "hidden_findings": "Complications expected if delayed."
+  },
+  "educational_framework": {
+    "learning_objectives": [
+      "Identify NSTEMI rapidly",
+      "Apply guideline therapy"
+    ],
+    "competency_mapping": {
+      "ACGME": [
+        "Medical Knowledge",
+        "Patient Care"
+      ]
+    }
+  },
+  "start_node": "n1",
+  "nodes": {
+    "n1": {
+      "clinical_state": {
+        "physiology_triggers": {
+          "disease_progression": "stemi_onset",
+          "time_elapsed_mins": 0
+        },
+        "patient_status": "Patient is in distress."
+      },
+      "question": "What is the next step?",
+      "options": {
+        "A": {
+          "text": "Administer guideline therapy",
+          "next_node": "END",
+          "physiology_effects": {
+            "treatment": "aspirin_300mg"
+          },
+          "feedback": "Correct application of guidelines.",
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          },
+          "objective_assessment": {
+            "LO1": "Achieved"
+          },
+          "evidence_pathways": {
+            "ESC_Pathway": {
+              "source_type": "ESC",
+              "guideline": "ESC 2023",
+              "passage_id": "esc_acs_2023_01",
+              "evidence_level": "Class I",
+              "approval_status": "draft",
+              "rationale": "Generated mapped pathway."
+            }
+          }
+        }
+      }
+    }
+  }
+}

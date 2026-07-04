@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ECG Grid Background */
+.ecg-grid {
+  background-color: #000;
+  background-image: 
+    linear-gradient(rgba(255, 0, 0, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(255, 0, 0, 0.2) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.2) 2px, transparent 2px);
+  background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+}

@@ -1,0 +1,147 @@
+import os
+from typing import Dict, List, Generator
+from .session_manager import SessionManager
+from .narrative_stylist import NarrativeStylist
+import re
+
+# Initialize singleton components for the module
+_session_manager = SessionManager()
+from .semantic_mapper import SemanticMapper
+
+from llm_interface import call_llm, call_llm_json
+
+def _simulation_llm(system_prompt: str, user_prompt: str) -> str:
+    return call_llm(user_prompt, max_tokens=400, temperature=0.7, system_prompt=system_prompt)
+
+def _semantic_llm(system_prompt: str, user_prompt: str) -> str:
+    return call_llm_json(user_prompt, max_tokens=256, temperature=0.0, system_prompt=system_prompt, retries=3)
+
+_narrative_stylist = NarrativeStylist(llm_callable=_simulation_llm) 
+_semantic_mapper = SemanticMapper(llm_callable=_semantic_llm)
+
+def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Generator:
+    """
+    Handles graph-based simulation routing.
+    Yields data in the exact same format as the legacy engine.
+    """
+    from engine import SIMULATION_START_TERMS
+    is_new = any(w in question.lower() for w in SIMULATION_START_TERMS)
+    
+    # Simple session retrieval based on history (for demo purposes)
+    session_id = "demo_session"
+    
+    if is_new:
+        scenario_path = os.path.join(os.path.dirname(__file__), "scenarios", "approved", "sample_stemi.json")
+        try:
+            runtime = _session_manager.start_session(scenario_path)
+        except Exception as e:
+            yield {"type": "message", "data": f"Failed to start simulation: {e}"}
+            return
+            
+        runtime.state.session_id = session_id
+        _session_manager.active_sessions[session_id] = runtime
+    else:
+        if session_id not in _session_manager.active_sessions:
+            yield {"type": "message", "data": "No active graph session. Please say 'start simulation'."}
+            return
+        
+        runtime = _session_manager.active_sessions[session_id]
+        node_data = runtime.get_current_node_data()
+        
+        # Invoke Semantic Mapper
+        mapping_result = _semantic_mapper.map_input(
+            question=node_data.get("question", ""),
+            options=node_data.get("options", {}),
+            user_input=question
+        )
+        
+        if mapping_result["status"] == "auto_select":
+            try:
+                runtime.select_option(mapping_result["option_id"], semantic_mapping=mapping_result)
+            except Exception as e:
+                yield {"type": "message", "data": f"Error selecting option: {e}"}
+                return
+        elif mapping_result["status"] == "clarification_required":
+            yield {"type": "message", "data": f"I found a possible match for Option {mapping_result['option_id']}. Please confirm if this is what you meant."}
+            return
+        else:
+            yield {"type": "message", "data": "Please select a valid option from the list."}
+            return
+
+    # Once state is advanced or initialized, get the current node and format the Fact Contract
+    node_data = runtime.get_current_node_data()
+    
+    if node_data.get("status") == "FINISHED":
+        _session_manager.save_session(session_id)
+        yield {"type": "message", "data": "Simulation Complete. Session saved for debrief."}
+        return
+
+    # --- BUG 3 FIX: Emit explicit update_vitals action using physiology_engine format ---
+    phys = runtime.state.physiology_state or {}
+    hr = phys.get("hr", 0)
+    sbp = phys.get("sbp", 0)
+    dbp = phys.get("dbp", 0)
+    spo2 = phys.get("spo2", 0)
+    rr = phys.get("rr", 0)
+    temp = phys.get("temp", 37.0)
+
+    # Determine clinical status (same logic as physiology_engine.get_vitals_payload)
+    if hr == 0 and sbp == 0:
+        status = "ARREST"
+    elif sbp < 90 or hr > 130 or spo2 < 88:
+        status = "CRITICAL"
+    elif sbp < 110 or hr > 110 or spo2 < 93:
+        status = "UNSTABLE"
+    else:
+        status = "STABLE"
+
+    yield {
+        "type": "action",
+        "data": {
+            "action": "update_vitals",
+            "vitals": {
+                "hr": hr,
+                "bp": f"{sbp}/{dbp}",
+                "spo2": f"{spo2}%",
+                "rr": rr,
+                "temp": f"{temp}°C",
+                "status": status
+            },
+            "text": f"[Vitals Updated] HR:{hr} BP:{sbp}/{dbp} SpO2:{spo2}% RR:{rr} Temp:{temp}°C | Status: {status}"
+        }
+    }
+
+    # --- BUG 2 FIX: Build fact_contract and yield structured simulation_node action ---
+    available_options = {k: v["text"] for k, v in node_data.get("options", {}).items()}
+    pending_question = node_data.get("question", "What is your next step?")
+
+    fact_contract = {
+        "context": {
+            "scenario_title": runtime.scenario["title"],
+            "node_id": runtime.state.current_node
+        },
+        "patient_vitals_snapshot": phys,
+        "approved_clinical_facts": [node_data.get("clinical_state", {}).get("patient_status", "Patient is resting.")],
+        "approved_evidence_context": [],
+        "pending_question": pending_question,
+        "available_options": available_options
+    }
+    
+    # 3. Pass to Narrative Stylist for rich text rendering
+    rendered_text = _narrative_stylist.render(fact_contract)
+    
+    # Yield structured simulation_node action (NOT a bare string)
+    yield {
+        "type": "action",
+        "data": {
+            "action": "simulation_node",
+            "narrative": rendered_text,
+            "question": pending_question,
+            "options": available_options,
+            "node_id": runtime.state.current_node,
+            "scenario_title": runtime.scenario["title"],
+            "session_id": runtime.state.session_id,
+            "text": rendered_text
+        }
+    }
+

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDGraphRAG - Expert Review Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar - Draft Queue */
+        .sidebar {
+            width: 300px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            color: var(--accent);
+        }
+
+        .draft-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .draft-item:hover, .draft-item.active {
+            background-color: #334155;
+        }
+
+        .draft-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .draft-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .workspace-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--panel-bg);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+
+        .btn-primary { background-color: var(--accent); }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        .btn-success { background-color: var(--success); }
+        .btn-danger { background-color: var(--danger); }
+
+        /* Split Panels */
+        .split-view {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .panel {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .panel-left { border-right: 1px solid var(--border); }
+
+        h2, h3, h4 { margin-top: 0; color: var(--accent); }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #475569;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .pill.approved { background: var(--success); }
+        .pill.rejected { background: var(--danger); }
+        .pill.primary-ev { background: #8b5cf6; }
+
+        /* Pathway Styling */
+        .pathway-item {
+            background: #0f172a;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .controls {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .evidence-block {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">Expert Review Queue</div>
+        <div id="draft-list">
+            <div style="padding: 20px; color: var(--text-secondary);">Loading drafts...</div>
+        </div>
+    </div>
+
+    <!-- Workspace -->
+    <div class="workspace">
+        <div class="workspace-header">
+            <div>
+                <h2 style="margin:0; color: white;" id="header-title">Select a Scenario</h2>
+                <div id="header-meta" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;"></div>
+            </div>
+            <div>
+                <button class="btn btn-success" id="btn-approve-scenario" style="display:none;" onclick="approveScenario()">Approve Scenario</button>
+            </div>
+        </div>
+
+        <div class="split-view">
+            <!-- Left: Graph Viewer -->
+            <div class="panel panel-left" id="panel-scenario">
+                <div style="color: var(--text-secondary); text-align: center; margin-top: 50px;">
+                    Select a draft from the queue to review the clinical graph.
+                </div>
+            </div>
+
+            <!-- Right: Evidence Viewer -->
+            <div class="panel panel-right" id="panel-evidence">
+                <div style="color: var(--text-secondary); text-align: center; margin-top: 50px;">
+                    Evidence Report will appear here.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/expert';
+        let currentDraftId = null;
+
+        // Fetch drafts on load
+        async function fetchDrafts() {
+            try {
+                const res = await fetch(`${API_BASE}/drafts`);
+                const data = await res.json();
+                const list = document.getElementById('draft-list');
+                list.innerHTML = '';
+                
+                if (!data.drafts || data.drafts.length === 0) {
+                    list.innerHTML = '<div style="padding: 20px; color: var(--text-secondary);">No drafts pending review.</div>';
+                    return;
+                }
+
+                data.drafts.forEach(draft => {
+                    const div = document.createElement('div');
+                    div.className = 'draft-item';
+                    div.innerHTML = `
+                        <div class="draft-title">${draft.title}</div>
+                        <div class="draft-meta">ID: ${draft.id} | Status: ${draft.status}</div>
+                    `;
+                    div.onclick = () => loadDraft(draft.id, div);
+                    list.appendChild(div);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadDraft(id, element) {
+            document.querySelectorAll('.draft-item').forEach(el => el.classList.remove('active'));
+            if(element) element.classList.add('active');
+            currentDraftId = id;
+
+            try {
+                const res = await fetch(`${API_BASE}/drafts/${id}`);
+                const data = await res.json();
+                if(data.error) {
+                    alert("Error: " + data.error);
+                    return;
+                }
+                renderScenario(data.scenario);
+                renderEvidence(data.evidence_report);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderScenario(scenario) {
+            document.getElementById('header-title').innerText = scenario.title;
+            document.getElementById('header-meta').innerText = `ID: ${scenario.scenario_id} | Version: ${scenario.versions?.scenario_version}`;
+            document.getElementById('btn-approve-scenario').style.display = 'block';
+
+            let html = `
+                <div class="card">
+                    <h3>Clinical Truth</h3>
+                    <p><strong>Diagnosis:</strong> ${scenario.ground_truth?.true_diagnosis}</p>
+                    <p><strong>Severity:</strong> ${scenario.ground_truth?.disease_severity}</p>
+                    <p><strong>Hidden Findings:</strong> ${scenario.ground_truth?.hidden_findings}</p>
+                </div>
+                <div class="card">
+                    <h3>Learning Objectives</h3>
+                    <ul>
+                        ${(scenario.educational_framework?.learning_objectives || []).map(lo => `<li>${lo}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            const nodes = scenario.nodes || {};
+            for (const [nodeId, node] of Object.entries(nodes)) {
+                html += `
+                    <div class="card" style="border-left: 4px solid var(--accent);">
+                        <h4>Node: ${nodeId}</h4>
+                        <p><em>${node.clinical_state?.patient_status || 'No status'}</em></p>
+                        <p><strong>Q: ${node.question}</strong></p>
+                `;
+                
+                for (const [optId, opt] of Object.entries(node.options || {})) {
+                    html += `
+                        <div style="margin-left: 20px; margin-top: 15px;">
+                            <strong>Option ${optId}:</strong> ${opt.text}
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top:5px;">
+                                Next: ${opt.next_node}
+                            </div>
+                    `;
+
+                    for (const [pathId, path] of Object.entries(opt.evidence_pathways || {})) {
+                        const statusClass = path.approval_status === 'approved' ? 'approved' : 
+                                            path.approval_status === 'rejected' ? 'rejected' : '';
+                        
+                        html += `
+                            <div class="pathway-item">
+                                <div><span class="pill ${statusClass}">${path.approval_status.toUpperCase()}</span> 
+                                <strong>Pathway: ${pathId}</strong></div>
+                                <div style="font-size: 0.9rem; margin-top: 8px;">
+                                    <strong>Source:</strong> ${path.source_type} (${path.guideline})<br>
+                                    <strong>Passage ID:</strong> ${path.passage_id}<br>
+                                    <strong>Rationale:</strong> ${path.rationale}
+                                </div>
+                                <div class="controls">
+                                    <button class="btn btn-success" style="padding: 4px 10px; font-size: 0.8rem;" onclick="updatePathway('${nodeId}', '${optId}', '${pathId}', 'approved')">Approve</button>
+                                    <button class="btn btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="updatePathway('${nodeId}', '${optId}', '${pathId}', 'rejected')">Reject</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    html += `</div>`;
+                }
+                html += `</div>`;
+            }
+
+            document.getElementById('panel-scenario').innerHTML = html;
+        }
+
+        function renderEvidence(report) {
+            const panel = document.getElementById('panel-evidence');
+            if (!report) {
+                panel.innerHTML = '<div class="card"><h3>Evidence Report</h3><p>No evidence report linked.</p></div>';
+                return;
+            }
+
+            let html = `
+                <div class="card">
+                    <h3>Evidence Report</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Generated: ${new Date(report.timestamp * 1000).toLocaleString()}</p>
+                </div>
+            `;
+            
+            const renderCategory = (title, items, isPrimary = false) => {
+                if (!items || items.length === 0) return '';
+                let catHtml = `<h4>${title}</h4>`;
+                items.forEach(ev => {
+                    catHtml += `
+                        <div class="evidence-block">
+                            <span class="pill ${isPrimary ? 'primary-ev' : ''}">Rank ${ev.rank}</span>
+                            <strong>${ev.source_type}</strong> | ID: ${ev.passage_id}
+                            <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: var(--text-secondary);">${ev.rationale}</p>
+                        </div>
+                    `;
+                });
+                return catHtml;
+            };
+
+            const ev = report.ranked_evidence || {};
+            html += renderCategory('Primary Evidence', ev.primary, true);
+            html += renderCategory('Secondary Evidence', ev.secondary);
+            html += renderCategory('Conflicting Evidence', ev.conflicting);
+
+            panel.innerHTML = html;
+        }
+
+        async function updatePathway(nodeId, optId, pathId, status) {
+            try {
+                const res = await fetch(`${API_BASE}/drafts/${currentDraftId}/pathway`, {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({node_id: nodeId, option_id: optId, pathway_id: pathId, status: status})
+                });
+                const data = await res.json();
+                if(data.error) alert("Error: " + data.error);
+                else loadDraft(currentDraftId); // Reload to reflect status
+            } catch (err) {
+                alert("Request failed.");
+            }
+        }
+
+        async function approveScenario() {
+            if(!confirm("Are you sure you want to approve this scenario? It will be moved to production.")) return;
+            
+            try {
+                const res = await fetch(`${API_BASE}/drafts/${currentDraftId}/approve`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({reviewer_name: "Expert Reviewer"})
+                });
+                const data = await res.json();
+                
+                if(data.error) {
+                    alert("Validation Error:\n" + data.error);
+                } else {
+                    alert("Success! Scenario Approved.");
+                    document.getElementById('panel-scenario').innerHTML = '<div style="color: var(--success); text-align: center; margin-top: 50px;">Scenario successfully promoted.</div>';
+                    document.getElementById('panel-evidence').innerHTML = '';
+                    document.getElementById('header-title').innerText = 'Select a Scenario';
+                    document.getElementById('header-meta').innerText = '';
+                    document.getElementById('btn-approve-scenario').style.display = 'none';
+                    fetchDrafts(); // Refresh queue
+                }
+            } catch (err) {
+                alert("Approval failed.");
+            }
+        }
+
+        // Init
+        fetchDrafts();
+    </script>
+</body>
+</html>

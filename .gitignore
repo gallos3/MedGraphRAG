@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Node
+node_modules/
+dist/
+build/
+.npm/
+
+# Environment
+.env
+.env.*
+!.env.template
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
+analytics.db
+
+# Models & AI
+*.gguf
+*.bin
+*.pt
+*.pth
+models/
+embeddings/
+.cache/
+cache/
+backend/models/
+backend/local_model/
+backend/local_model/model.safetensors
+backend/medical_embeddings.npy
+moondream2-mmproj-f16.gguf
+moondream2-text-model-f16.gguf
+
+*.safetensors
+
+# Logs
+*.log
+logs/
+
+# Reports & Exports
+exports/
+reports/
+legal_pdfs/out_*.pdf
+*.pdf
+# (Except explicit documentation if any, but generally ignore generated PDFs)
+
+# Simulation Data
+backend/simulation/scenarios/sessions/
+backend/verify_e2e_lat.py
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
