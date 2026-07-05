@@ -60,40 +60,63 @@
       "question": "What is your immediate next step?",
       "options": {
         "A": {
+          "text": "Perform immediate 12-lead ECG",
+          "next_node": "END",
+          "physiology_effects": {},
+          "feedback": "Correct. An immediate 12-lead ECG is the most critical first step to diagnose STEMI.",
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 5,
+            "time_to_intervention": 10,
+            "communication": 0
+          }
+        },
+        "B": {
           "text": "Administer 300mg Aspirin PO",
           "next_node": "END",
           "physiology_effects": {
             "treatment": "aspirin_300mg"
           },
-          "feedback": "Aspirin is essential for suspected STEMI.",
+          "feedback": "Aspirin is essential, but confirming the diagnosis with an ECG should be done simultaneously or first.",
           "scoring": {
             "diagnostic_accuracy": 0,
             "patient_safety": 10,
-            "guideline_adherence": 10,
+            "guideline_adherence": 5,
             "resource_utilization": 0,
             "time_to_intervention": 5,
             "communication": 0
+          }
+        },
+        "C": {
+          "text": "Administer high-flow oxygen immediately",
+          "next_node": "END",
+          "physiology_effects": {
+            "treatment": "oxygen"
           },
-          "objective_assessment": {
-            "LO2": "Achieved"
-          },
-          "evidence_pathways": {
-            "ESC_Pathway": {
-              "source_type": "ESC",
-              "guideline": "ESC 2023 ACS",
-              "passage_id": "ehaf192",
-              "evidence_level": "Class I, Level A",
-              "approval_status": "approved",
-              "approved_by": "Dr. Johnson",
-              "rationale": "ESC primary recommendation."
-            },
-            "PubMed_Trial": {
-              "source_type": "PubMed",
-              "publication": "Recent Trial 2025",
-              "pmid": "39001234",
-              "approval_status": "rejected",
-              "rationale": "Trial results not yet widely adopted."
-            }
+          "feedback": "Oxygen is only recommended if SpO2 is < 90%. Giving oxygen routinely can cause coronary vasoconstriction.",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": -5,
+            "guideline_adherence": -10,
+            "resource_utilization": -5,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "D": {
+          "text": "Wait for cardiac enzymes before action",
+          "next_node": "END",
+          "physiology_effects": {},
+          "feedback": "Incorrect. STEMI diagnosis relies on ECG. Waiting for troponins delays vital reperfusion therapy.",
+          "scoring": {
+            "diagnostic_accuracy": -10,
+            "patient_safety": -10,
+            "guideline_adherence": -10,
+            "resource_utilization": 0,
+            "time_to_intervention": -10,
+            "communication": 0
           }
         }
       }

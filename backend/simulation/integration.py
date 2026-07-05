@@ -127,8 +127,12 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
         "available_options": available_options
     }
     
-    # 3. Pass to Narrative Stylist for rich text rendering
-    rendered_text = _narrative_stylist.render(fact_contract)
+    # 3. Pass to Narrative Stylist for rich text rendering OR use deterministic template for speed
+    if is_new:
+        status = node_data.get("clinical_state", {}).get("patient_status", "")
+        rendered_text = f"**Simulation Started:** {runtime.scenario['title']}\n\n**Patient Status:** {status}\n\n**Vitals:** HR:{hr} BP:{sbp}/{dbp} SpO2:{spo2}% RR:{rr} Temp:{temp}°C"
+    else:
+        rendered_text = _narrative_stylist.render(fact_contract)
     
     # Yield structured simulation_node action (NOT a bare string)
     yield {

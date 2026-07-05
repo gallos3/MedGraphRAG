@@ -8,17 +8,21 @@ Combines ALL sources for every answer:
 """
 import re
 import random
+import unicodedata
 from typing import Any, Generator, List, Dict
 from medical_rag import search_medical_corpus
+
+def _strip_accents(s: str) -> str:
+    return ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn')
 from llm_interface import call_llm, stream_llm
 from web_search import search_web
 
 SIMULATION_START_TERMS = [
-    "scenario", "simulation", "case study", "περιστατικό", 
-    "σενάριο", "προσομοίωση", "εξέτασε με", "start", "ξεκίνα", "new"
+    "scenario", "simulation", "case study", "περιστατικο", 
+    "σεναριο", "προσομοιωση", "εξετασε με", "start", "ξεκινα", "new", "case"
 ]
 def detect_intent(question: str, history: List[Dict] = None) -> str:
-    q = question.lower()
+    q = _strip_accents(question.lower())
     
     # 0. OSCE End Trigger (check first!)
     osce_keywords = ["end simulation", "end case", "finish", "osce", "report card",

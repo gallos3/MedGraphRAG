@@ -235,10 +235,10 @@ export default function App() {
       };
     }
   };
-  const addMessage = (role, text) => {
-    if (!text) return; // Don't add empty messages
-    console.log(`[UI] Adding message: role=${role}, text=${text.substring(0, 50)}...`);
-    setMessages((prev) => [...prev, { role, text }]);
+  const addMessage = (role, text, options = null, question = null) => {
+    if (!text && !options && !question) return;
+    console.log(`[UI] Adding message: role=${role}, text=${text ? text.substring(0, 50) : ""}...`);
+    setMessages((prev) => [...prev, { role, text, options, question }]);
   };
   // Escape markdown list syntax (numbers at start of line followed by period)
   const escapeMarkdownLists = (text) => {
@@ -496,9 +496,10 @@ export default function App() {
                   // Graph simulation node — display narrative and clinical question
                   console.log("[UI] Simulation node received:", actionData.node_id);
                   const narrative = actionData.narrative || actionData.text || "";
-                  if (narrative) {
-                    addMessage("bot", narrative);
-                    speakSentence(narrative);
+                  if (narrative || actionData.question || actionData.options) {
+                    addMessage("bot", narrative, actionData.options, actionData.question);
+                    if (narrative) speakSentence(narrative);
+                    if (actionData.question) speakSentence(actionData.question);
                   }
                 } else if (actionData?.action === "show_osce_report") {
                   if (actionData.report && !actionData.report.error) {
@@ -851,7 +852,26 @@ export default function App() {
                 : "bg-gray-700 mr-auto text-left"
             }`}
           >
-            <ReactMarkdown>{escapeMarkdownLists(m.text)}</ReactMarkdown>
+            {m.text && <ReactMarkdown>{escapeMarkdownLists(m.text)}</ReactMarkdown>}
+            {m.question && <div className="mt-4 mb-2 font-bold text-yellow-400">{m.question}</div>}
+            {m.options && Object.keys(m.options).length > 0 && (
+              <div className="mt-3 flex flex-col gap-2">
+                {Object.entries(m.options).map(([key, value]) => (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      const choice = `${key}. ${value}`;
+                      handleQuestionSend(choice);
+                    }}
+                    disabled={isProcessing}
+                    className="bg-gray-800 hover:bg-gray-600 text-left px-4 py-3 rounded-lg text-sm text-white border border-gray-600 transition-colors shadow-sm"
+                  >
+                    <span className="font-bold text-blue-400 mr-2">{key}.</span>
+                    {value}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ))}
         
