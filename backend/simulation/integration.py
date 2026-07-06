@@ -20,7 +20,8 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
     Yields data in the exact same format as the legacy engine.
     """
     from engine import SIMULATION_START_TERMS, _strip_accents
-    is_new = any(w in _strip_accents(question.lower()) for w in SIMULATION_START_TERMS)
+    q_norm = _strip_accents(question.lower())
+    is_new = any(w in q_norm for w in SIMULATION_START_TERMS) and "end simulation" not in q_norm
     
     # Simple session retrieval based on history (for demo purposes)
     session_id = "demo_session"
@@ -72,8 +73,20 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
     
     if node_data.get("status") == "FINISHED":
         _session_manager.save_session(session_id)
-        for chunk in re.split(r'(\s+)', "**Simulation Complete.** Session saved for debrief."):
+        for chunk in re.split(r'(\s+)', "**Simulation Complete.** Generating Debrief Report...\n"):
             if chunk: yield chunk
+            
+        from .reporting import ReportGenerator
+        export_data = runtime.export_session()
+        generated_report = ReportGenerator.generate_trainee_report(export_data)
+        
+        yield {
+            "type": "action",
+            "data": {
+                "action": "show_osce_report",
+                "report": generated_report
+            }
+        }
         return
 
     # --- BUG 3 FIX: Emit explicit update_vitals action using physiology_engine format ---

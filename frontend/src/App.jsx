@@ -1223,6 +1223,64 @@ export default function App() {
               })}
             </div>
 
+            {/* Patient Outcome */}
+            {oscReport.patient_outcome && (
+              <div className="p-6 border-b border-gray-700 space-y-4">
+                <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-3">Patient Outcome</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-gray-800 rounded-lg p-3">
+                    <div className="text-gray-400 text-xs uppercase mb-1">Initial Status</div>
+                    <div className="text-gray-300 text-sm font-semibold">{oscReport.patient_outcome.initial_status}</div>
+                  </div>
+                  <div className="bg-gray-800 rounded-lg p-3">
+                    <div className="text-gray-400 text-xs uppercase mb-1">Course</div>
+                    <div className="text-gray-300 text-sm">{oscReport.patient_outcome.course}</div>
+                  </div>
+                  <div className="bg-gray-800 rounded-lg p-3">
+                    <div className="text-gray-400 text-xs uppercase mb-1">Complications</div>
+                    <div className="text-gray-300 text-sm">{oscReport.patient_outcome.complications}</div>
+                  </div>
+                  <div className="bg-gray-800 rounded-lg p-3">
+                    <div className="text-gray-400 text-xs uppercase mb-1">Final Outcome</div>
+                    <div className="text-gray-300 text-sm font-semibold">{oscReport.patient_outcome.final_outcome}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Decision Timeline */}
+            {oscReport.decision_timeline && oscReport.decision_timeline.length > 0 && (
+              <div className="p-6 border-b border-gray-700 space-y-4">
+                <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-3">Decision Timeline</h3>
+                <div className="space-y-4">
+                  {oscReport.decision_timeline.map((step, idx) => (
+                    <div key={idx} className="bg-gray-800 p-4 rounded-lg border-l-4" style={{ borderColor: step.correctness === 'Correct' ? '#10B981' : step.correctness === 'Incorrect' ? '#EF4444' : '#F59E0B' }}>
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h4 className="text-gray-100 font-bold">{step.correctness === 'Correct' ? '✅' : step.correctness === 'Incorrect' ? '❌' : '⚠️'} {step.node_title}</h4>
+                          <span className="text-xs text-gray-500 uppercase tracking-wider">{step.clinical_stage}</span>
+                        </div>
+                      </div>
+                      <div className="text-sm text-gray-300 mb-2">
+                        <span className="text-gray-500 mr-2">Selected:</span> 
+                        {step.selected_option}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="bg-gray-900 p-2 rounded">
+                          <span className="text-gray-500 block mb-1 uppercase tracking-wider">Score Impact</span>
+                          <span className={step.correctness === 'Incorrect' ? 'text-red-400' : 'text-green-400'}>{step.score_impact}</span>
+                        </div>
+                        <div className="bg-gray-900 p-2 rounded">
+                          <span className="text-gray-500 block mb-1 uppercase tracking-wider">Physiologic Impact</span>
+                          <span className="text-gray-400">{step.physiologic_impact}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Strengths & Improvements */}
             <div className="p-6 grid grid-cols-2 gap-4 border-b border-gray-700">
               <div>

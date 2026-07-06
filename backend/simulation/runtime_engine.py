@@ -165,7 +165,10 @@ class SimulationRuntime:
         audit_entry = {
             "timestamp": timestamp,
             "node_id": self.state.current_node,
+            "node_title": node.get("title", self.state.current_node),
             "selected_option": option_id,
+            "selected_option_text": opt.get("text", option_id),
+            "feedback": opt.get("feedback", ""),
             "semantic_mapping": semantic_mapping,
             "physiology_trigger": node.get("clinical_state", {}).get("physiology_triggers", {}),
             "physiology_effect": phys_effects,

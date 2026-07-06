@@ -1,0 +1,220 @@
+[
+  {
+    "timestamp": 1783321007.3428838,
+    "node_id": "n1_initial_assessment",
+    "node_title": "n1_initial_assessment",
+    "selected_option": "A",
+    "selected_option_text": "Obtain a 12-lead ECG",
+    "semantic_mapping": null,
+    "physiology_trigger": {
+      "disease_progression": "stemi_onset"
+    },
+    "physiology_effect": {},
+    "physiology_state_before": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "physiology_state_after": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "objective_assessment_triggered": {},
+    "score_deltas_applied": {
+      "diagnostic_accuracy": 10,
+      "time_to_intervention": 10,
+      "patient_safety": 0,
+      "guideline_adherence": 0,
+      "resource_utilization": 0,
+      "communication": 0
+    },
+    "approved_evidence_used": []
+  },
+  {
+    "timestamp": 1783321007.3429081,
+    "node_id": "n2_ecg_acquisition_fast",
+    "node_title": "n2_ecg_acquisition_fast",
+    "selected_option": "A",
+    "selected_option_text": "Within 10 minutes",
+    "semantic_mapping": null,
+    "physiology_trigger": {},
+    "physiology_effect": {},
+    "physiology_state_before": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "physiology_state_after": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "objective_assessment_triggered": {},
+    "score_deltas_applied": {
+      "guideline_adherence": 10,
+      "diagnostic_accuracy": 0,
+      "patient_safety": 0,
+      "resource_utilization": 0,
+      "time_to_intervention": 0,
+      "communication": 0
+    },
+    "approved_evidence_used": []
+  },
+  {
+    "timestamp": 1783321007.3429258,
+    "node_id": "n3_ecg_interpretation_stable",
+    "node_title": "n3_ecg_interpretation_stable",
+    "selected_option": "A",
+    "selected_option_text": "Acute Anterior STEMI",
+    "semantic_mapping": null,
+    "physiology_trigger": {},
+    "physiology_effect": {},
+    "physiology_state_before": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "physiology_state_after": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "objective_assessment_triggered": {},
+    "score_deltas_applied": {
+      "diagnostic_accuracy": 10,
+      "patient_safety": 0,
+      "guideline_adherence": 0,
+      "resource_utilization": 0,
+      "time_to_intervention": 0,
+      "communication": 0
+    },
+    "approved_evidence_used": []
+  },
+  {
+    "timestamp": 1783321007.3429403,
+    "node_id": "n4_initial_treatment_stable",
+    "node_title": "n4_initial_treatment_stable",
+    "selected_option": "A",
+    "selected_option_text": "Aspirin, a P2Y12 inhibitor, and parenteral anticoagulation",
+    "semantic_mapping": null,
+    "physiology_trigger": {},
+    "physiology_effect": {},
+    "physiology_state_before": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "physiology_state_after": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "objective_assessment_triggered": {},
+    "score_deltas_applied": {
+      "guideline_adherence": 10,
+      "patient_safety": 10,
+      "diagnostic_accuracy": 0,
+      "resource_utilization": 0,
+      "time_to_intervention": 0,
+      "communication": 0
+    },
+    "approved_evidence_used": []
+  },
+  {
+    "timestamp": 1783321007.3429563,
+    "node_id": "n5_reperfusion_uncomplicated",
+    "node_title": "n5_reperfusion_uncomplicated",
+    "selected_option": "A",
+    "selected_option_text": "Primary PCI with a door-to-balloon time of < 90 minutes",
+    "semantic_mapping": null,
+    "physiology_trigger": {},
+    "physiology_effect": {},
+    "physiology_state_before": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "physiology_state_after": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "objective_assessment_triggered": {},
+    "score_deltas_applied": {
+      "guideline_adherence": 10,
+      "time_to_intervention": 10,
+      "diagnostic_accuracy": 0,
+      "patient_safety": 0,
+      "resource_utilization": 0,
+      "communication": 0
+    },
+    "approved_evidence_used": []
+  },
+  {
+    "timestamp": 1783321007.34297,
+    "node_id": "n7_debrief_success",
+    "node_title": "n7_debrief_success",
+    "selected_option": "A",
+    "selected_option_text": "End Simulation and view OSCE Report Card",
+    "semantic_mapping": null,
+    "physiology_trigger": {},
+    "physiology_effect": {},
+    "physiology_state_before": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "physiology_state_after": {
+      "hr": 95,
+      "sbp": 107,
+      "dbp": 60,
+      "spo2": 94,
+      "rr": 22,
+      "temp": 37.4
+    },
+    "objective_assessment_triggered": {},
+    "score_deltas_applied": {
+      "diagnostic_accuracy": 0,
+      "patient_safety": 0,
+      "guideline_adherence": 0,
+      "resource_utilization": 0,
+      "time_to_intervention": 0,
+      "communication": 0
+    },
+    "approved_evidence_used": []
+  }
+]

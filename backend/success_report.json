@@ -1,0 +1,90 @@
+{
+  "overall_score": 20,
+  "pass": false,
+  "final_diagnosis": "STEMI",
+  "decision_timeline": [
+    {
+      "node_title": "n1_initial_assessment",
+      "clinical_stage": "N1 Initial Assessment",
+      "selected_option": "Obtain a 12-lead ECG",
+      "correctness": "Correct",
+      "score_impact": "+10 Diagnostic Accuracy, +10 Time To Intervention",
+      "physiologic_impact": "None"
+    },
+    {
+      "node_title": "n2_ecg_acquisition_fast",
+      "clinical_stage": "N2 Ecg Acquisition Fast",
+      "selected_option": "Within 10 minutes",
+      "correctness": "Correct",
+      "score_impact": "+10 Guideline Adherence",
+      "physiologic_impact": "None"
+    },
+    {
+      "node_title": "n3_ecg_interpretation_stable",
+      "clinical_stage": "N3 Ecg Interpretation Stable",
+      "selected_option": "Acute Anterior STEMI",
+      "correctness": "Correct",
+      "score_impact": "+10 Diagnostic Accuracy",
+      "physiologic_impact": "None"
+    },
+    {
+      "node_title": "n4_initial_treatment_stable",
+      "clinical_stage": "N4 Initial Treatment Stable",
+      "selected_option": "Aspirin, a P2Y12 inhibitor, and parenteral anticoagulation",
+      "correctness": "Correct",
+      "score_impact": "+10 Guideline Adherence, +10 Patient Safety",
+      "physiologic_impact": "None"
+    },
+    {
+      "node_title": "n5_reperfusion_uncomplicated",
+      "clinical_stage": "N5 Reperfusion Uncomplicated",
+      "selected_option": "Primary PCI with a door-to-balloon time of < 90 minutes",
+      "correctness": "Correct",
+      "score_impact": "+10 Guideline Adherence, +10 Time To Intervention",
+      "physiologic_impact": "None"
+    },
+    {
+      "node_title": "n7_debrief_success",
+      "clinical_stage": "N7 Debrief Success",
+      "selected_option": "End Simulation and view OSCE Report Card",
+      "correctness": "Suboptimal",
+      "score_impact": "None",
+      "physiologic_impact": "None"
+    }
+  ],
+  "patient_outcome": {
+    "initial_status": "Stable",
+    "course": "Dynamic progression based on interventions",
+    "complications": "None",
+    "final_outcome": "Survived"
+  },
+  "scores": {
+    "diagnostic_accuracy": {
+      "score": 20,
+      "feedback": ""
+    },
+    "patient_safety": {
+      "score": 10,
+      "feedback": ""
+    },
+    "guideline_adherence": {
+      "score": 30,
+      "feedback": ""
+    },
+    "time_to_intervention": {
+      "score": 20,
+      "feedback": ""
+    }
+  },
+  "strengths": [
+    "Aspirin, a P2Y12 inhibitor, and parenteral anticoagulation",
+    "Within 10 minutes",
+    "Primary PCI with a door-to-balloon time of < 90 minutes",
+    "Acute Anterior STEMI",
+    "Obtain a 12-lead ECG"
+  ],
+  "areas_for_improvement": [
+    "No clear areas for improvement identified."
+  ],
+  "scenario_summary": "STEMI Simulation completed."
+}

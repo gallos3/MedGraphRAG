@@ -110,14 +110,7 @@ MedGraphRAG implements strict governance layers. Scenarios include immutable str
 ## 14. Longitudinal Competency Tracking
 Learner progress is mapped against predefined clinical competencies. Learner identities are strictly pseudonymized (via salted HMAC-SHA256) before telemetry is stored in the SQLite analytics database, ensuring FERPA/HIPAA compliance boundaries are respected.
 
-## 15. Screenshots
-*(Placeholders for future screenshots)*
-- [Screenshot: Interactive Clinical Narrative]
-- [Screenshot: Vitals Monitor Panel]
-- [Screenshot: Instructor Analytics Dashboard]
-- [Screenshot: Generated OSCE PDF Report]
-
-## 16. Current Project Status
+## 15. Current Project Status
 ### Implemented
 - Graph Simulation Runtime
 - Physiologic State Engine
@@ -133,17 +126,17 @@ Learner progress is mapped against predefined clinical competencies. Learner ide
 - Simulation UX Recovery
 - Narrative Performance Optimization
 
-## 17. Known Limitations
+## 16. Known Limitations
 - The current semantic mapper relies on deterministic local LLM reasoning. High-temperature settings might cause mapping deviations.
 - Local model execution (llama-cpp-python) on CPU can introduce startup latency (Cold Start ~10-15s).
 
-## 18. Roadmap
+## 17. Roadmap
 - Phase 12: Advanced Dashboard Expansion and Analytics Visualization.
 - Adaptive Learning Engine for personalized scenario generation based on competency deficits.
 - Research Export Framework (Parquet support) for bulk clinical pathway analysis.
 - Open-source distribution via Zenodo (Post-Hardening).
 
-## 19. Download Required Models
+## 18. Download Required Models
 *The repository does not contain lo*al model weights.
 
 Download:

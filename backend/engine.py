@@ -27,7 +27,8 @@ def detect_intent(question: str, history: List[Dict] = None) -> str:
     # 0. OSCE End Trigger (check first!)
     osce_keywords = ["end simulation", "end case", "finish", "osce", "report card",
                      "τελος", "τέλος", "αξιολόγηση", "βαθμολογία", "αναφορά"]
-    if any(k in q for k in osce_keywords):
+    import os
+    if os.environ.get("SIMULATION_MODE", "graph") != "graph" and any(k in q for k in osce_keywords):
         # Only trigger OSCE if we are already in a simulation
         if history:
             for msg in history[-20:]:
