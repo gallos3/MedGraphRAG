@@ -127,6 +127,35 @@ class NodeAndOptionGenerator:
         }
 
 
+class AuthoringStylist:
+    def __init__(self, llm_callable=None):
+        self.llm_callable = llm_callable
+
+    def generate_vignettes(self, body: Dict[str, Any], patient_profile: Dict[str, Any] = None) -> Dict[str, Any]:
+        """
+        Generates the approved_vignette text for each node based on the abstract clinical state,
+        using an LLM to flesh out demographics and history upfront.
+        """
+        if not patient_profile:
+            patient_profile = {
+                "demographics": {"age": 60, "sex": "unknown"},
+                "medical_history": [],
+                "risk_factors": [],
+                "family_history": []
+            }
+        
+        enhanced_body = dict(body)
+        enhanced_body["patient_profile"] = patient_profile
+
+        for node_id, node_data in enhanced_body.get("nodes", {}).items():
+            state = node_data.get("clinical_state", {})
+            # Mocking the LLM call for authoring time
+            state["approved_vignette"] = f"A {patient_profile['demographics']['age']}-year-old {patient_profile['demographics']['sex']} presents. " + state.get("patient_status", "")
+            node_data["clinical_state"] = state
+            
+        return enhanced_body
+
+
 class AdversarialMedicalReviewer:
     def __init__(self, llm_callable=None):
         self.llm_callable = llm_callable
@@ -144,6 +173,9 @@ class AdversarialMedicalReviewer:
 class GraphCompiler:
     @staticmethod
     def assemble_and_validate(topic_seed: str, truth: Dict, body: Dict, evidence_report: Dict) -> Dict[str, Any]:
+        stylist = AuthoringStylist()
+        enhanced_body = stylist.generate_vignettes(body)
+        
         scenario = {
             "scenario_id": f"scenario_{int(time.time())}",
             "versions": {"scenario_version": "1.0.0", "guideline_version": "2024", "review_version": "0.0.1"},
@@ -156,7 +188,7 @@ class GraphCompiler:
             }
         }
         scenario.update(truth)
-        scenario.update(body)
+        scenario.update(enhanced_body)
         
         # Validate against our strict schema
         val_result = validate_scenario_graph(scenario)

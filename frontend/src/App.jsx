@@ -378,6 +378,7 @@ export default function App() {
 
     let fullText = "";
     let buffer = ""; // Buffer for partial SSE messages
+    let tokenCount = 0;
 
     try {
       console.log("[UI] Fetching /ask_stream...");
@@ -436,10 +437,16 @@ export default function App() {
               } else if (data.type === "token") {
                 const content = data.content || "";
                 fullText += content;
-                setStreamingText(fullText);
                 // Πρόσθεσε στο TTS buffer και μίλα αν βρούμε ολοκληρωμένη πρόταση
                 ttsBufferRef.current += content;
                 flushTTSSentences(false);
+                
+                // Chunk-based rendering: avoid React re-rendering every token
+                tokenCount++;
+                if (tokenCount % 6 === 0) {
+                  setStreamingText(fullText);
+                  await new Promise(r => setTimeout(r, 20));
+                }
               } else if (data.type === "action") {
                 // Handle graph/chart actions
                 const actionData = data.data;
@@ -495,10 +502,18 @@ export default function App() {
                 } else if (actionData?.action === "simulation_node") {
                   // Graph simulation node — display narrative and clinical question
                   console.log("[UI] Simulation node received:", actionData.node_id);
-                  const narrative = actionData.narrative || actionData.text || "";
-                  if (narrative || actionData.question || actionData.options) {
-                    addMessage("bot", narrative, actionData.options, actionData.question);
-                    if (narrative) speakSentence(narrative);
+                  
+                  // Commit the streamed text first to avoid duplicates
+                  if (fullText.trim()) {
+                    const cleaned = ensureCompleteText(fullText);
+                    addMessage("bot", cleaned);
+                    fullText = "";
+                    setStreamingText("");
+                  }
+                  
+                  // Render ONLY question and options if they exist
+                  if (actionData.question || actionData.options) {
+                    addMessage("bot", "", actionData.options, actionData.question);
                     if (actionData.question) speakSentence(actionData.question);
                   }
                 } else if (actionData?.action === "show_osce_report") {
@@ -513,8 +528,10 @@ export default function App() {
                 console.log("[UI] End event received, fullText:", fullText);
                 // Μίλα ό,τι απέμεινε στο buffer (τελευταία ατελής πρόταση)
                 flushTTSSentences(true);
-                const cleaned = ensureCompleteText(fullText);
-                if (cleaned) addMessage("bot", cleaned);
+                if (fullText.trim()) {
+                  const cleaned = ensureCompleteText(fullText);
+                  if (cleaned) addMessage("bot", cleaned);
+                }
                 setStreamingText("");
                 fullText = "";
               } else if (data.type === "error") {

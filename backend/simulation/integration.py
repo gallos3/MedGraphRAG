@@ -1,7 +1,6 @@
 import os
 from typing import Dict, List, Generator
 from .session_manager import SessionManager
-from .narrative_stylist import NarrativeStylist
 import re
 
 # Initialize singleton components for the module
@@ -10,13 +9,9 @@ from .semantic_mapper import SemanticMapper
 
 from llm_interface import call_llm, call_llm_json
 
-def _simulation_llm(system_prompt: str, user_prompt: str) -> str:
-    return call_llm(user_prompt, max_tokens=400, temperature=0.7, system_prompt=system_prompt)
-
 def _semantic_llm(system_prompt: str, user_prompt: str) -> str:
     return call_llm_json(user_prompt, max_tokens=256, temperature=0.0, system_prompt=system_prompt, retries=3)
 
-_narrative_stylist = NarrativeStylist(llm_callable=_simulation_llm) 
 _semantic_mapper = SemanticMapper(llm_callable=_semantic_llm)
 
 def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Generator:
@@ -24,8 +19,8 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
     Handles graph-based simulation routing.
     Yields data in the exact same format as the legacy engine.
     """
-    from engine import SIMULATION_START_TERMS
-    is_new = any(w in question.lower() for w in SIMULATION_START_TERMS)
+    from engine import SIMULATION_START_TERMS, _strip_accents
+    is_new = any(w in _strip_accents(question.lower()) for w in SIMULATION_START_TERMS)
     
     # Simple session retrieval based on history (for demo purposes)
     session_id = "demo_session"
@@ -42,7 +37,7 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
         _session_manager.active_sessions[session_id] = runtime
     else:
         if session_id not in _session_manager.active_sessions:
-            yield {"type": "message", "data": "No active graph session. Please say 'start simulation'."}
+            yield "No active graph session. Please say 'start simulation'."
             return
         
         runtime = _session_manager.active_sessions[session_id]
@@ -57,15 +52,19 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
         
         if mapping_result["status"] == "auto_select":
             try:
-                runtime.select_option(mapping_result["option_id"], semantic_mapping=mapping_result)
+                result = runtime.select_option(mapping_result["option_id"], semantic_mapping=mapping_result)
+                if result and result.get("feedback"):
+                    feedback_msg = f"**Feedback:** {result['feedback']}\n\n"
+                    for chunk in re.split(r'(\s+)', feedback_msg):
+                        if chunk: yield chunk
             except Exception as e:
-                yield {"type": "message", "data": f"Error selecting option: {e}"}
+                yield f"Error selecting option: {e}"
                 return
         elif mapping_result["status"] == "clarification_required":
-            yield {"type": "message", "data": f"I found a possible match for Option {mapping_result['option_id']}. Please confirm if this is what you meant."}
+            yield f"I found a possible match for Option {mapping_result['option_id']}. Please confirm if this is what you meant."
             return
         else:
-            yield {"type": "message", "data": "Please select a valid option from the list."}
+            yield "Please select a valid option from the list."
             return
 
     # Once state is advanced or initialized, get the current node and format the Fact Contract
@@ -73,7 +72,8 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
     
     if node_data.get("status") == "FINISHED":
         _session_manager.save_session(session_id)
-        yield {"type": "message", "data": "Simulation Complete. Session saved for debrief."}
+        for chunk in re.split(r'(\s+)', "**Simulation Complete.** Session saved for debrief."):
+            if chunk: yield chunk
         return
 
     # --- BUG 3 FIX: Emit explicit update_vitals action using physiology_engine format ---
@@ -115,31 +115,28 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
     available_options = {k: v["text"] for k, v in node_data.get("options", {}).items()}
     pending_question = node_data.get("question", "What is your next step?")
 
-    fact_contract = {
-        "context": {
-            "scenario_title": runtime.scenario["title"],
-            "node_id": runtime.state.current_node
-        },
-        "patient_vitals_snapshot": phys,
-        "approved_clinical_facts": [node_data.get("clinical_state", {}).get("patient_status", "Patient is resting.")],
-        "approved_evidence_context": [],
-        "pending_question": pending_question,
-        "available_options": available_options
-    }
+    # 3. Load approved vignette and stream instantly
+    approved_vignette = node_data.get("clinical_state", {}).get("approved_vignette")
+    if not approved_vignette:
+        print("[ERROR] Governance Violation: approved_vignette is missing from the scenario node.")
+        yield {"type": "error", "content": "CRITICAL: The clinical scenario is missing pre-approved vignette content. Runtime content generation is prohibited."}
+        return
+        
+    vitals_text = f"**Vitals:** HR:{hr} BP:{sbp}/{dbp} SpO2:{spo2}% RR:{rr} Temp:{temp}°C"
+    rendered_text = f"{approved_vignette}\n\n{vitals_text}"
     
-    # 3. Pass to Narrative Stylist for rich text rendering OR use deterministic template for speed
-    if is_new:
-        status = node_data.get("clinical_state", {}).get("patient_status", "")
-        rendered_text = f"**Simulation Started:** {runtime.scenario['title']}\n\n**Patient Status:** {status}\n\n**Vitals:** HR:{hr} BP:{sbp}/{dbp} SpO2:{spo2}% RR:{rr} Temp:{temp}°C"
-    else:
-        rendered_text = _narrative_stylist.render(fact_contract)
+    # Simulate streaming UX by chunking the text
+    chunks = re.split(r'(\s+)', rendered_text)
+    for chunk in chunks:
+        if chunk:
+            yield chunk
     
     # Yield structured simulation_node action (NOT a bare string)
     yield {
         "type": "action",
         "data": {
             "action": "simulation_node",
-            "narrative": rendered_text,
+            "narrative": "",
             "question": pending_question,
             "options": available_options,
             "node_id": runtime.state.current_node,

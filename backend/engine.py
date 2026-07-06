@@ -29,11 +29,13 @@ def detect_intent(question: str, history: List[Dict] = None) -> str:
                      "τελος", "τέλος", "αξιολόγηση", "βαθμολογία", "αναφορά"]
     if any(k in q for k in osce_keywords):
         # Only trigger OSCE if we are already in a simulation
-        if history and any(
-            msg.get('role') == 'bot' and ("first step?" in msg.get('text','') or "next step?" in msg.get('text',''))
-            for msg in history[-20:]
-        ):
-            return "osce_report"
+        if history:
+            for msg in history[-20:]:
+                if msg.get('role') == 'bot':
+                    t = msg.get('text', '') + " " + msg.get('question', '')
+                    opts = msg.get('options', {})
+                    if "first step?" in t or "next step?" in t or opts:
+                        return "osce_report"
 
     # 1. Explicit Simulation keywords
     if any(k in q for k in SIMULATION_START_TERMS):
@@ -42,10 +44,12 @@ def detect_intent(question: str, history: List[Dict] = None) -> str:
     # 2. History-based Simulation persistence
     if history:
         for msg in reversed(history[-5:]):
-            text = msg.get('text', '')
-            if msg.get('role') == 'bot' and ("first step?" in text or "next step?" in text):
-                # If the bot asked a simulation question recently, stay in simulation
-                return "medical_simulation"
+            if msg.get('role') == 'bot':
+                t = msg.get('text', '') + " " + msg.get('question', '')
+                opts = msg.get('options', {})
+                if "first step?" in t or "next step?" in t or opts:
+                    # If the bot asked a simulation question recently, stay in simulation
+                    return "medical_simulation"
 
     # 3. Medical RAG keywords
     medical_keywords = [
