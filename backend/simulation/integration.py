@@ -27,7 +27,7 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
     session_id = "demo_session"
     
     if is_new:
-        scenario_path = os.path.join(os.path.dirname(__file__), "scenarios", "approved", "sample_stemi.json")
+        scenario_path = os.path.join(os.path.dirname(__file__), "scenarios", "published", "acs_stemi_001.json")
         try:
             runtime = _session_manager.start_session(scenario_path)
         except Exception as e:
@@ -123,6 +123,55 @@ def handle_graph_simulation_stream(question: str, history: List[Dict]) -> Genera
             "text": f"[Vitals Updated] HR:{hr} BP:{sbp}/{dbp} SpO2:{spo2}% RR:{rr} Temp:{temp}°C | Status: {status}"
         }
     }
+
+    # --- NEW: Process Evidence Assets ---
+    evidence_assets = node_data.get("evidence_assets", [])
+    for asset in evidence_assets:
+        if asset.get("type") == "ecg" and asset.get("source") == "generator":
+            from ecg_generator import generate_ecg_wave
+            pattern = asset.get("pattern", "normal")
+            ecg_data = generate_ecg_wave(pattern=pattern)
+            yield {
+                "type": "action",
+                "data": {
+                    "action": "show_chart",
+                    "data": {"type": "ecg", "points": ecg_data},
+                    "text": "📊 Clinical Evidence: ECG Acquired"
+                }
+            }
+        elif asset.get("type") == "labs" and asset.get("source") == "generator":
+            import random
+            is_infarction = asset.get("context") == "infarction"
+            trop_val = round(random.uniform(300.0, 950.0), 1) if is_infarction else round(random.uniform(2.0, 12.0), 1)
+            ckmb_val = round(random.uniform(25.0, 60.0), 1) if is_infarction else round(random.uniform(1.0, 4.5), 1)
+            hb_val = round(random.uniform(12.5, 15.5), 1)
+            labs = [
+                {"test": "Troponin I", "value": trop_val, "unit": "ng/L", "ref": "< 14", "status": "HIGH" if trop_val > 14 else "NORMAL"},
+                {"test": "CK-MB", "value": ckmb_val, "unit": "ng/mL", "ref": "< 5.0", "status": "HIGH" if ckmb_val > 5.0 else "NORMAL"},
+                {"test": "Creatinine", "value": round(random.uniform(0.8, 1.2), 1), "unit": "mg/dL", "ref": "0.7 - 1.3", "status": "NORMAL"},
+                {"test": "Potassium", "value": round(random.uniform(3.6, 4.8), 1), "unit": "mmol/L", "ref": "3.5 - 5.1", "status": "NORMAL"},
+                {"test": "Hemoglobin", "value": hb_val, "unit": "g/dL", "ref": "13.5 - 17.5", "status": "NORMAL"}
+            ]
+            yield {
+                "type": "action",
+                "data": {
+                    "action": "show_labs",
+                    "data": labs,
+                    "text": "🧪 Clinical Evidence: Laboratory Results"
+                }
+            }
+        elif asset.get("type") == "image" and asset.get("source") == "catalog":
+            from simulation.media_catalog import resolve_asset
+            resolved = resolve_asset(asset.get("id"))
+            if resolved:
+                yield {
+                    "type": "action",
+                    "data": {
+                        "action": "show_image",
+                        "url": resolved["url"],
+                        "text": f"📷 Clinical Evidence: Image Acquired ({asset.get('id')})"
+                    }
+                }
 
     # --- BUG 2 FIX: Build fact_contract and yield structured simulation_node action ---
     available_options = {k: v["text"] for k, v in node_data.get("options", {}).items()}

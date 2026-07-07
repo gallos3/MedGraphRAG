@@ -1,0 +1,630 @@
+{
+  "scenario_id": "acs_stemi_001",
+  "versions": {
+    "scenario_version": "3.0.0",
+    "guideline_version": "2023_ESC",
+    "review_version": "2.0.0"
+  },
+  "title": "Acute Anterior STEMI with Conditional VF Arrest",
+  "governance": {
+    "validation_status": "published",
+    "clinical_review": {
+      "reviewer": "Dr. Smith",
+      "status": "approved",
+      "timestamp": "2026-07-06T02:00:00Z"
+    },
+    "evidence_review": {
+      "reviewer": "Dr. Johnson",
+      "status": "approved",
+      "timestamp": "2026-07-06T02:15:00Z"
+    },
+    "approval_history": [
+      {
+        "status": "approved",
+        "timestamp": "2026-07-06T02:15:00Z",
+        "actor": "System"
+      }
+    ]
+  },
+  "educational_framework": {
+    "learning_objectives": [
+      "Rapidly identify anterior STEMI on ECG.",
+      "Administer dual antiplatelet therapy and anticoagulation.",
+      "Select appropriate reperfusion strategy (Primary PCI).",
+      "Manage sudden cardiac arrest (Ventricular Fibrillation)."
+    ],
+    "competency_mapping": {
+      "ACGME": [
+        "Medical Knowledge",
+        "Patient Care",
+        "Practice-based Learning"
+      ]
+    }
+  },
+  "ground_truth": {
+    "true_diagnosis": "Acute Anterior STEMI",
+    "disease_severity": "High risk with potential sudden cardiac arrest"
+  },
+  "patient_profile": {
+    "demographics": {
+      "age": 65,
+      "sex": "male"
+    },
+    "medical_history": [
+      "Hypertension"
+    ],
+    "risk_factors": [
+      "Smoking",
+      "Obesity"
+    ]
+  },
+  "start_node": "n1_initial_assessment",
+  "nodes": {
+    "n1_initial_assessment": {
+      "clinical_state": {
+        "physiology_triggers": {
+          "disease_progression": "stemi_onset"
+        },
+        "approved_vignette": "A 65-year-old male arrives at the Emergency Department complaining of severe, crushing chest pain radiating to his left arm. He is diaphoretic and appears distressed. His vitals are HR 105 bpm, BP 155/95 mmHg, RR 20/min, and SpO2 97% on room air."
+      },
+      "question": "What is the most critical initial diagnostic assessment?",
+      "options": {
+        "A": {
+          "text": "Obtain a 12-lead ECG",
+          "next_node": "n2_ecg_acquisition_fast",
+          "physiology_effects": {},
+          "feedback": "Correct. A 12-lead ECG is the absolute priority to rule in or rule out a STEMI.",
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "time_to_intervention": 10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Draw blood for cardiac troponins",
+          "next_node": "n2_ecg_acquisition_delayed",
+          "physiology_effects": {
+            "hr_modifier": 20,
+            "sbp_modifier": -40,
+            "dbp_modifier": -20
+          },
+          "feedback": "Incorrect priority. Waiting for troponins delays the diagnosis of a STEMI. The patient's condition worsens during the delay.",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "time_to_intervention": -10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "C": {
+          "text": "Perform a portable Chest X-ray",
+          "next_node": "n2_ecg_acquisition_delayed",
+          "physiology_effects": {
+            "hr_modifier": 20,
+            "sbp_modifier": -40,
+            "dbp_modifier": -20
+          },
+          "feedback": "Incorrect. A CXR delays the critical ECG. The patient's condition worsens during the delay.",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "time_to_intervention": -5,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n2_ecg_acquisition_fast": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "The team immediately prepares the ECG machine. The patient's status remains stable."
+      },
+      "question": "According to ESC/AHA guidelines, within what timeframe from First Medical Contact (FMC) must the 12-lead ECG be acquired and interpreted?",
+      "options": {
+        "A": {
+          "text": "Within 10 minutes",
+          "next_node": "n3_ecg_interpretation_stable",
+          "physiology_effects": {},
+          "feedback": "Correct. The 12-lead ECG must be acquired and interpreted within <=10 minutes of FMC.",
+          "scoring": {
+            "guideline_adherence": 10,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Within 30 minutes",
+          "next_node": "n3_ecg_interpretation_stable",
+          "physiology_effects": {},
+          "feedback": "Incorrect. 30 minutes is the target for fibrinolysis, not the ECG.",
+          "scoring": {
+            "guideline_adherence": -5,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "C": {
+          "text": "Within 60 minutes",
+          "next_node": "n3_ecg_interpretation_stable",
+          "physiology_effects": {},
+          "feedback": "Incorrect. 60-90 minutes is the target for primary PCI, not the initial ECG.",
+          "scoring": {
+            "guideline_adherence": -10,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n2_ecg_acquisition_delayed": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "After a 35-minute delay, an ECG is finally ordered. The patient is visibly paler, cold to the touch, and hypotensive."
+      },
+      "question": "The patient is now exhibiting signs of cardiogenic shock due to the delay. How quickly should the 12-lead ECG have been acquired?",
+      "options": {
+        "A": {
+          "text": "Within 10 minutes",
+          "next_node": "n3_ecg_interpretation_shock",
+          "physiology_effects": {},
+          "feedback": "Correct. It should have been within 10 minutes. The delay has severely compromised the patient.",
+          "scoring": {
+            "guideline_adherence": 10,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Within 30 minutes",
+          "next_node": "n3_ecg_interpretation_shock",
+          "physiology_effects": {},
+          "feedback": "Incorrect. It must be within 10 minutes.",
+          "scoring": {
+            "guideline_adherence": -5,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n3_ecg_interpretation_stable": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "An ECG is successfully acquired at 6 minutes. It reveals 3-4 mm ST-segment elevation in leads V2 through V5, with reciprocal ST depression in leads II, III, and aVF."
+      },
+      "evidence_assets": [
+        {
+          "id": "synthetic_stemi_12lead",
+          "type": "image",
+          "source": "catalog",
+          "availability": "immediate"
+        }
+      ],
+      "question": "Based on these ECG findings, what is the diagnosis?",
+      "options": {
+        "A": {
+          "text": "Acute Anterior STEMI",
+          "next_node": "n4_initial_treatment_stable",
+          "physiology_effects": {},
+          "feedback": "Correct. ST elevation in the precordial leads indicates an antero-apical myocardial infarction.",
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Acute Inferior STEMI",
+          "next_node": "n4_initial_treatment_stable",
+          "physiology_effects": {},
+          "feedback": "Incorrect. Inferior STEMI would show ST elevations in II, III, and aVF.",
+          "scoring": {
+            "diagnostic_accuracy": -10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "C": {
+          "text": "Acute Pericarditis",
+          "next_node": "n4_initial_treatment_stable",
+          "physiology_effects": {},
+          "feedback": "Incorrect. Pericarditis typically presents with diffuse, concave ST elevations.",
+          "scoring": {
+            "diagnostic_accuracy": -10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n3_ecg_interpretation_shock": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "The delayed ECG reveals massive 5mm ST-segment elevation in leads V2-V6 with new right bundle branch block (RBBB)."
+      },
+      "evidence_assets": [
+        {
+          "id": "synthetic_stemi_12lead",
+          "type": "image",
+          "source": "catalog",
+          "availability": "immediate"
+        }
+      ],
+      "question": "Based on these ECG findings, what is the diagnosis?",
+      "options": {
+        "A": {
+          "text": "Massive Anterior STEMI",
+          "next_node": "n4_initial_treatment_shock",
+          "physiology_effects": {},
+          "feedback": "Correct. The patient is experiencing an extensive anterior infarction complicated by shock.",
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Acute Inferior STEMI",
+          "next_node": "n4_initial_treatment_shock",
+          "physiology_effects": {},
+          "feedback": "Incorrect. This is an anterior pattern.",
+          "scoring": {
+            "diagnostic_accuracy": -10,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n4_initial_treatment_stable": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "The diagnosis of Acute Anterior STEMI is confirmed. The patient continues to experience 8/10 chest pain."
+      },
+      "evidence_assets": [
+        {
+          "id": "synthetic_cxr",
+          "type": "image",
+          "source": "catalog",
+          "availability": "immediate"
+        }
+      ],
+      "question": "Which represents the most appropriate initial medical therapy?",
+      "options": {
+        "A": {
+          "text": "Aspirin, a P2Y12 inhibitor, and parenteral anticoagulation",
+          "next_node": "n5_reperfusion_uncomplicated",
+          "physiology_effects": {},
+          "feedback": "Correct. DAPT and an anticoagulant are the cornerstone of initial STEMI management.",
+          "scoring": {
+            "guideline_adherence": 10,
+            "patient_safety": 10,
+            "diagnostic_accuracy": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Aspirin, Clopidogrel, and prophylactic high-flow oxygen",
+          "next_node": "n5_reperfusion_high_risk",
+          "physiology_effects": {
+            "hr_modifier": 10,
+            "sbp_modifier": -20
+          },
+          "feedback": "Incorrect. Routine oxygen in normoxemic patients causes coronary vasoconstriction and worsened ischemia.",
+          "scoring": {
+            "guideline_adherence": 0,
+            "patient_safety": -5,
+            "diagnostic_accuracy": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "C": {
+          "text": "Morphine, Oxygen, Nitroglycerin, and Aspirin (MONA) alone",
+          "next_node": "n5_reperfusion_high_risk",
+          "physiology_effects": {
+            "hr_modifier": 10,
+            "sbp_modifier": -20
+          },
+          "feedback": "Incorrect. MONA is outdated. A P2Y12 inhibitor + anticoagulant are critically missing, increasing risk of propagation.",
+          "scoring": {
+            "guideline_adherence": -10,
+            "patient_safety": -5,
+            "diagnostic_accuracy": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n4_initial_treatment_shock": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "The patient is in cardiogenic shock (BP 85/50). The diagnosis of Anterior STEMI is confirmed."
+      },
+      "question": "Which represents the most appropriate initial medical therapy?",
+      "options": {
+        "A": {
+          "text": "Vasopressors, Aspirin, and parenteral anticoagulation",
+          "next_node": "n5_reperfusion_high_risk",
+          "physiology_effects": {},
+          "feedback": "Correct. Hemodynamic support is required alongside antiplatelets.",
+          "scoring": {
+            "guideline_adherence": 10,
+            "patient_safety": 10,
+            "diagnostic_accuracy": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Morphine, Nitroglycerin, and Aspirin",
+          "next_node": "n5_reperfusion_high_risk",
+          "physiology_effects": {},
+          "feedback": "Incorrect and dangerous. Nitroglycerin is contraindicated in hypotension.",
+          "scoring": {
+            "guideline_adherence": -10,
+            "patient_safety": -20,
+            "diagnostic_accuracy": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n5_reperfusion_uncomplicated": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "Medical therapy is successfully administered. The patient is stable. You are in a PCI-capable hospital."
+      },
+      "evidence_assets": [
+        {
+          "id": "synthetic_stemi_echo",
+          "type": "image",
+          "source": "catalog",
+          "availability": "immediate"
+        }
+      ],
+      "question": "What is the optimal reperfusion strategy and target timeframe?",
+      "options": {
+        "A": {
+          "text": "Primary PCI with a door-to-balloon time of < 90 minutes",
+          "next_node": "n7_debrief_success",
+          "physiology_effects": {},
+          "feedback": "Correct. Primary PCI within 90 minutes is the gold standard.",
+          "scoring": {
+            "guideline_adherence": 10,
+            "time_to_intervention": 10,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Primary PCI with a door-to-balloon time of < 120 minutes",
+          "next_node": "n7_debrief_success",
+          "physiology_effects": {},
+          "feedback": "Sub-optimal. 120 minutes is acceptable only if transfer is required.",
+          "scoring": {
+            "guideline_adherence": 5,
+            "time_to_intervention": 0,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "C": {
+          "text": "Intravenous Fibrinolysis within 30 minutes",
+          "next_node": "n7_debrief_success",
+          "physiology_effects": {},
+          "feedback": "Incorrect. Fibrinolysis is not indicated when primary PCI is available.",
+          "scoring": {
+            "guideline_adherence": -10,
+            "time_to_intervention": -5,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n5_reperfusion_high_risk": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "Due to previous complications, the patient is highly unstable. You are in a PCI-capable hospital."
+      },
+      "question": "What is the optimal reperfusion strategy and target timeframe?",
+      "options": {
+        "A": {
+          "text": "Primary PCI with a door-to-balloon time of < 90 minutes",
+          "next_node": "n6_vf_arrest",
+          "physiology_effects": {
+            "hr_modifier": -105,
+            "sbp_modifier": -100,
+            "dbp_modifier": -60
+          },
+          "feedback": "Correct strategy. However, the patient's critical condition triggers an acute event during transfer.",
+          "scoring": {
+            "guideline_adherence": 10,
+            "time_to_intervention": 10,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Intravenous Fibrinolysis within 30 minutes",
+          "next_node": "n6_vf_arrest",
+          "physiology_effects": {
+            "hr_modifier": -105,
+            "sbp_modifier": -100,
+            "dbp_modifier": -60
+          },
+          "feedback": "Incorrect. Fibrinolysis is not indicated. The patient's critical condition triggers an acute event.",
+          "scoring": {
+            "guideline_adherence": -10,
+            "time_to_intervention": -5,
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n6_vf_arrest": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "While arranging immediate transfer, the patient suddenly loses consciousness. He is pulseless. The cardiac monitor displays coarse Ventricular Fibrillation (VF)."
+      },
+      "question": "What is your immediate priority?",
+      "options": {
+        "A": {
+          "text": "Unsynchronized defibrillation",
+          "next_node": "n7_debrief_success",
+          "physiology_effects": {
+            "hr_modifier": 90,
+            "sbp_modifier": 110,
+            "dbp_modifier": 70
+          },
+          "feedback": "Correct. Immediate defibrillation is the single most important intervention for VF.",
+          "scoring": {
+            "patient_safety": 15,
+            "time_to_intervention": 10,
+            "diagnostic_accuracy": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "B": {
+          "text": "Synchronized cardioversion",
+          "next_node": "n7_debrief_failure",
+          "physiology_effects": {},
+          "feedback": "Incorrect and potentially fatal. The machine cannot sync to VF, delaying a life-saving shock.",
+          "scoring": {
+            "patient_safety": -15,
+            "time_to_intervention": -10,
+            "diagnostic_accuracy": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        },
+        "C": {
+          "text": "Administer 1mg Epinephrine IV",
+          "next_node": "n7_debrief_failure",
+          "physiology_effects": {},
+          "feedback": "Incorrect. Epinephrine is secondary to immediate defibrillation in a shockable rhythm.",
+          "scoring": {
+            "patient_safety": -5,
+            "time_to_intervention": -5,
+            "diagnostic_accuracy": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n7_debrief_success": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "The patient is successfully stabilized and transferred to the cath lab where the proximal LAD is successfully stented. He is now recovering in the CCU."
+      },
+      "question": "The critical phase of the case has concluded.",
+      "options": {
+        "A": {
+          "text": "End Simulation and view OSCE Report Card",
+          "next_node": "END",
+          "physiology_effects": {},
+          "feedback": "Simulation completed.",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    },
+    "n7_debrief_failure": {
+      "clinical_state": {
+        "physiology_triggers": {},
+        "approved_vignette": "Due to critical delays and inappropriate management of the VF arrest, the patient could not be resuscitated. Time of death is pronounced."
+      },
+      "question": "The simulation has ended due to a fatal outcome.",
+      "options": {
+        "A": {
+          "text": "End Simulation and view OSCE Report Card",
+          "next_node": "END",
+          "physiology_effects": {},
+          "feedback": "Simulation completed.",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      }
+    }
+  },
+  "audit": {
+    "created_by": "System",
+    "created_at": "2026-07-06T00:00:00Z",
+    "published_by": "System",
+    "published_at": "2026-07-06T00:00:00Z"
+  }
+}

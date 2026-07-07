@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, LineChart, Line, AreaChart, Area } from "recharts";
 import CytoscapeComponent from "react-cytoscapejs";
 import ReactMarkdown from "react-markdown";
+import ScenarioCatalog from "./ScenarioCatalog";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5050";
 /** Το browser STT συχνά χωρίζει «2024» σε «20 24» — ενώνουμε πριν σταλεί στο backend. */
@@ -62,7 +63,9 @@ export default function App() {
   
   // Privacy Switch
   const [isWebSearchEnabled, setIsWebSearchEnabled] = useState(false);
-  
+
+  // Top-level view mode: 'simulation' | 'catalog'
+  const [appView, setAppView] = useState('simulation');
   const recognitionRef = useRef(null);
   const abortControllerRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -781,6 +784,11 @@ export default function App() {
   // =========================================================================
   return (
     <div className="flex flex-col h-screen bg-gray-900 text-white">
+      {/* CATALOG VIEW — full-page takeover */}
+      {appView === 'catalog' && (
+        <ScenarioCatalog onBack={() => setAppView('simulation')} />
+      )}
+      {appView === 'simulation' && (<>
       {/* HEADER */}
       <header className="p-4 bg-gray-800 shadow-md flex justify-between items-center relative z-10">
         <h1 className="text-xl font-bold flex items-center gap-2">
@@ -797,6 +805,13 @@ export default function App() {
             <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isWebSearchEnabled ? 'translate-x-5' : 'translate-x-1'}`} />
           </button>
         </div>
+        {/* Expert Authoring Button */}
+        <button
+          onClick={() => setAppView('catalog')}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
+        >
+          <span>✍</span> Author
+        </button>
       </header>
 
       {/* VITALS MONITOR BAR */}
@@ -857,8 +872,10 @@ export default function App() {
         </div>
       )}
 
-      {/* CHAT AREA */}
-      <main className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* MAIN CONTENT AREA */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* CHAT AREA */}
+        <main className="flex-1 overflow-y-auto p-4 space-y-4">
         <div className="max-w-4xl mx-auto flex flex-col gap-4">
         {messages.map((m, i) => (
           <div
@@ -915,6 +932,106 @@ export default function App() {
         <div ref={messagesEndRef} />
         </div>
       </main>
+
+      {/* EVIDENCE PANEL (Right Sidebar) */}
+      {(showImage || showVideo || showChart || showLabs) && (
+        <aside className="w-[400px] bg-gray-800 border-l border-gray-700 flex flex-col overflow-y-auto flex-shrink-0">
+          <div className="p-4 bg-gray-900 border-b border-gray-700 flex justify-between items-center sticky top-0 z-10 shadow-md">
+            <h2 className="text-lg font-bold flex items-center gap-2">🩺 Clinical Evidence</h2>
+            <button 
+              onClick={() => { setShowImage(false); setShowVideo(false); setShowChart(false); setShowLabs(false); }}
+              className="text-gray-400 hover:text-white bg-gray-800 rounded-full w-8 h-8 flex items-center justify-center transition-colors"
+            >
+              ✖
+            </button>
+          </div>
+          <div className="p-4 space-y-6">
+            {showImage && (
+              <div className="bg-gray-900 p-3 rounded-xl border border-gray-700 shadow-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-sm font-bold text-gray-300">📷 Imaging</h3>
+                  <button onClick={() => setShowImage(false)} className="text-gray-500 hover:text-red-400 text-xs">Close</button>
+                </div>
+                <img src={imageUrl} alt="Clinical" className="w-full h-auto rounded" />
+              </div>
+            )}
+            {showVideo && (
+              <div className="bg-gray-900 p-3 rounded-xl border border-gray-700 shadow-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-sm font-bold text-gray-300">🎥 Ultrasound / Video</h3>
+                  <button onClick={() => setShowVideo(false)} className="text-gray-500 hover:text-red-400 text-xs">Close</button>
+                </div>
+                <video src={videoUrl} controls autoPlay loop className="w-full h-auto rounded bg-black" />
+              </div>
+            )}
+            {showChart && (
+              <div className="bg-gray-900 p-3 rounded-xl border border-gray-700 shadow-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-sm font-bold text-gray-300">
+                    {chartData.type === "ecg" ? "❤️ 12-Lead ECG Monitor" : "📊 Chart"}
+                  </h3>
+                  <button onClick={() => setShowChart(false)} className="text-gray-500 hover:text-red-400 text-xs">Close</button>
+                </div>
+                <div className={chartData.type === "ecg" ? "ecg-grid rounded p-2" : ""}>
+                  <ResponsiveContainer width="100%" height={250}>
+                    {Array.isArray(chartData) ? (
+                      <BarChart data={chartData}>
+                        <XAxis dataKey="Αναθέτουσα Αρχή" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" />
+                        <YAxis />
+                        <Tooltip />
+                        <Legend />
+                        <Bar dataKey="Πλήθος Αναθέσεων" fill="#3b82f6" />
+                      </BarChart>
+                    ) : chartData.type === "ecg" ? (
+                      <AreaChart data={chartData.points}>
+                        <XAxis dataKey="time" hide />
+                        <YAxis hide domain={[-0.5, 1.5]} />
+                        <Area type="monotone" dataKey="value" stroke="#ff0000" strokeWidth={2} fill="#ff0000" fillOpacity={0.1} isAnimationActive={false} />
+                      </AreaChart>
+                    ) : (
+                      <div className="text-center p-4">No data</div>
+                    )}
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+            {showLabs && (
+              <div className="bg-gray-900 p-3 rounded-xl border border-gray-700 shadow-lg">
+                <div className="flex justify-between items-center mb-3 border-b border-gray-800 pb-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-blue-400">🧪 Laboratory Results</h3>
+                    <p className="text-[10px] text-gray-500 uppercase">MedGraphRAG Diagnostic Center</p>
+                  </div>
+                  <button onClick={() => setShowLabs(false)} className="text-gray-500 hover:text-red-400 text-xs">Close</button>
+                </div>
+                <div className="overflow-x-auto text-xs">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="text-gray-400 border-b border-gray-700">
+                        <th className="py-1">Test</th>
+                        <th className="py-1 text-right">Result</th>
+                        <th className="py-1 text-right">Ref</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {labData.map((lab, idx) => (
+                        <tr key={idx} className="border-b border-gray-800 hover:bg-gray-800/50">
+                          <td className="py-2 text-gray-300">{lab.test}</td>
+                          <td className={`py-2 text-right font-bold ${lab.status === "HIGH" ? "text-red-400" : lab.status === "LOW" ? "text-blue-400" : "text-gray-200"}`}>
+                            {lab.value} <span className="text-[10px] font-normal text-gray-500">{lab.unit}</span>
+                          </td>
+                          <td className="py-2 text-right text-gray-500">{lab.ref}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      )}
+      </div>
 
       {/* FOOTER / INPUT */}
       <footer className="p-4 bg-gray-800 border-t border-gray-700">
@@ -984,48 +1101,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* CHART MODAL */}
-      {showChart && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
-          <div className="bg-gray-900 text-white p-6 rounded-2xl w-full max-w-4xl border border-white/10">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                {chartData.type === "ecg" ? "❤️ ECG Monitor" : "📊 Διάγραμμα"}
-              </h2>
-              <button onClick={() => setShowChart(false)} className="text-2xl">❌</button>
-            </div>
-            <div className={chartData.type === "ecg" ? "ecg-grid rounded-xl p-4" : ""}>
-              <ResponsiveContainer width="100%" height={300}>
-                {Array.isArray(chartData) ? (
-                  <BarChart data={chartData}>
-                    <XAxis dataKey="Αναθέτουσα Αρχή" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="Πλήθος Αναθέσεων" fill="#3b82f6" />
-                  </BarChart>
-                ) : chartData.type === "ecg" ? (
-                  <AreaChart data={chartData.points}>
-                    <XAxis dataKey="time" hide />
-                    <YAxis hide domain={[-0.5, 1.5]} />
-                    <Area type="monotone" dataKey="value" stroke="#ff0000" strokeWidth={3} fill="#ff0000" fillOpacity={0.1} isAnimationActive={false} />
-                  </AreaChart>
-                ) : (
-                  <div className="text-center p-10">Δεν υπάρχουν δεδομένα.</div>
-                )}
-              </ResponsiveContainer>
-            </div>
-            {chartData.type === "ecg" && (
-              <div className="mt-4 flex justify-between text-[10px] text-red-500/50 font-mono uppercase tracking-widest">
-                <span>Speed: 25mm/sec</span>
-                <span>Gain: 10mm/mV</span>
-                <span>Filter: 0.05-150Hz</span>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* GRAPH MODAL */}
       {showGraph && (
         <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
@@ -1039,32 +1114,6 @@ export default function App() {
               style={{ width: "100%", height: "400px" }}
               layout={{ name: "cose" }}
             />
-          </div>
-        </div>
-      )}
-
-      {/* IMAGE MODAL */}
-      {showImage && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
-          <div className="bg-white p-4 rounded-xl max-w-2xl w-full">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-black">📷 Κλινική Εικόνα</h2>
-              <button onClick={() => setShowImage(false)} className="text-black text-xl hover:text-red-500">❌</button>
-            </div>
-            <img src={imageUrl} alt="Clinical" className="w-full h-auto rounded-lg shadow-lg" />
-          </div>
-        </div>
-      )}
-
-      {/* VIDEO MODAL */}
-      {showVideo && (
-        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 p-4 rounded-xl max-w-3xl w-full border border-gray-700 shadow-2xl">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">🎥 Κλινικό Video / Υπέρηχος</h2>
-              <button onClick={() => setShowVideo(false)} className="text-white text-xl hover:text-red-500">❌</button>
-            </div>
-            <video src={videoUrl} controls autoPlay loop className="w-full h-auto rounded-lg bg-black" />
           </div>
         </div>
       )}
@@ -1117,53 +1166,7 @@ export default function App() {
         </div>
       )}
 
-      {/* LAB RESULTS MODAL */}
-      {showLabs && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 text-gray-900">
-          <div className="bg-white p-6 rounded-2xl w-full max-w-3xl shadow-2xl">
-            <div className="flex justify-between items-center mb-6 border-b pb-4">
-              <div>
-                <h2 className="text-2xl font-bold text-blue-800">🧪 Laboratory Report</h2>
-                <p className="text-xs text-gray-500 font-mono uppercase tracking-widest mt-1">MedGraphRAG Diagnostic Center</p>
-              </div>
-              <button onClick={() => setShowLabs(false)} className="text-2xl hover:text-red-500">❌</button>
-            </div>
-            
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-gray-100 text-sm text-gray-600">
-                    <th className="p-3 font-bold uppercase">Test Name</th>
-                    <th className="p-3 font-bold uppercase">Result</th>
-                    <th className="p-3 font-bold uppercase">Units</th>
-                    <th className="p-3 font-bold uppercase">Ref. Range</th>
-                    <th className="p-3 font-bold uppercase">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {labData.map((row, idx) => (
-                    <tr key={idx} className="hover:bg-blue-50 transition-colors">
-                      <td className="p-3 font-medium">{row.test}</td>
-                      <td className={`p-3 font-bold ${row.status === 'HIGH' ? 'text-red-600' : row.status === 'LOW' ? 'text-orange-600' : 'text-green-700'}`}>
-                        {row.value}
-                      </td>
-                      <td className="p-3 text-sm text-gray-600">{row.unit}</td>
-                      <td className="p-3 text-sm italic text-gray-500">{row.ref}</td>
-                      <td className="p-3 text-sm font-bold">
-                        {row.status === 'NORMAL' ? <span className="text-green-600">✓ OK</span> : <span className="text-red-600">⚠️ {row.status}</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            
-            <div className="mt-8 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-yellow-800">
-              <strong>Clinical Note:</strong> All results must be correlated with patient symptoms and ECG findings. High troponin levels are highly suggestive of myocardial injury.
-            </div>
-          </div>
-        </div>
-      )}
+
 
       {/* ── OSCE REPORT CARD MODAL ─────────────────────────────────────── */}
       {showOscReport && oscReport && (
@@ -1313,6 +1316,7 @@ export default function App() {
           </div>
         </div>
       )}
+      </>)}
     </div>
   );
 }

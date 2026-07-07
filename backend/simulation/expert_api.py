@@ -3,9 +3,16 @@ import json
 import shutil
 import hashlib
 import copy
-from flask import Blueprint, jsonify, request, render_template
+from flask import Blueprint, jsonify, request, render_template, send_from_directory
 from werkzeug.utils import secure_filename
 from .graph_validator import validate_scenario_graph
+from .catalog_manager import (
+    list_all_scenarios,
+    get_scenario,
+    clone_scenario,
+    change_status,
+    delete_draft,
+)
 
 def compute_scenario_hash(scenario_data: dict) -> str:
     """
@@ -47,9 +54,125 @@ def dashboard():
     """Serves the Expert Review UI."""
     return render_template('expert_dashboard.html')
 
-DRAFT_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "draft")
+DRAFT_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "drafts")
+REVIEW_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "under_review")
+PUBLISHED_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "published")
+ARCHIVED_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "archived")
 APPROVED_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "approved")
 EVIDENCE_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "evidence_reports")
+MEDIA_ASSETS_DIR = os.path.join(os.path.dirname(__file__), "scenarios", "media_assets")
+
+@expert_bp.route('/media_assets/<path:filename>', methods=['GET'])
+def serve_media_asset(filename):
+    return send_from_directory(MEDIA_ASSETS_DIR, filename)
+
+# ===================================================================
+# PHASE 1: SCENARIO CATALOG & LIFECYCLE API
+# ===================================================================
+
+@expert_bp.route('/scenarios', methods=['GET'])
+def catalog_list():
+    """
+    List all scenarios across all lifecycle states.
+    Query params:
+      ?status=draft|under_review|approved|published|archived
+      ?search=<text>  (case-insensitive title match)
+    """
+    status_filter = request.args.get('status', None)
+    search = request.args.get('search', None)
+    try:
+        scenarios = list_all_scenarios(status_filter=status_filter, search=search)
+        return jsonify({"scenarios": scenarios, "count": len(scenarios)})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@expert_bp.route('/scenarios/<scenario_id>', methods=['GET'])
+def catalog_get(scenario_id):
+    """
+    Return the full scenario JSON + summary metadata for a single scenario.
+    """
+    scenario_id = secure_filename(scenario_id)
+    try:
+        result = get_scenario(scenario_id)
+        if result is None:
+            return jsonify({"error": f"Scenario '{scenario_id}' not found."}), 404
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@expert_bp.route('/scenarios/<scenario_id>/clone', methods=['POST'])
+def catalog_clone(scenario_id):
+    """
+    Clone a scenario into a new draft.
+    Body: { "new_id": "acs_nstemi_002", "new_title": "NSTEMI Variant", "cloned_by": "dr_jones" }
+    """
+    scenario_id = secure_filename(scenario_id)
+    req = request.json or {}
+    new_id = req.get('new_id')
+    new_title = req.get('new_title', 'Untitled Clone')
+    cloned_by = req.get('cloned_by', 'Unknown')
+
+    if not new_id:
+        return jsonify({"error": "'new_id' is required."}), 400
+    new_id = secure_filename(new_id)
+
+    try:
+        summary = clone_scenario(scenario_id, new_id=new_id,
+                                 new_title=new_title, cloned_by=cloned_by)
+        return jsonify({"success": True, "scenario": summary}), 201
+    except FileNotFoundError as e:
+        return jsonify({"error": str(e)}), 404
+    except FileExistsError as e:
+        return jsonify({"error": str(e)}), 409
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@expert_bp.route('/scenarios/<scenario_id>/status', methods=['PATCH'])
+def catalog_status(scenario_id):
+    """
+    Move a scenario to a new lifecycle status.
+    Body: { "status": "under_review", "actor": "dr_jones", "reason": "Ready for review" }
+    Allowed transitions enforced by catalog_manager.ALLOWED_TRANSITIONS.
+    """
+    scenario_id = secure_filename(scenario_id)
+    req = request.json or {}
+    new_status = req.get('status')
+    actor = req.get('actor', 'Unknown')
+    reason = req.get('reason', '')
+
+    if not new_status:
+        return jsonify({"error": "'status' is required."}), 400
+
+    try:
+        summary = change_status(scenario_id, new_status=new_status,
+                                actor=actor, reason=reason)
+        return jsonify({"success": True, "scenario": summary})
+    except FileNotFoundError as e:
+        return jsonify({"error": str(e)}), 404
+    except PermissionError as e:
+        return jsonify({"error": str(e)}), 403
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@expert_bp.route('/scenarios/<scenario_id>', methods=['DELETE'])
+def catalog_delete(scenario_id):
+    """
+    Permanently delete a scenario. Only draft scenarios may be deleted.
+    """
+    scenario_id = secure_filename(scenario_id)
+    try:
+        delete_draft(scenario_id)
+        return jsonify({"success": True, "message": f"Draft '{scenario_id}' deleted."})
+    except FileNotFoundError as e:
+        return jsonify({"error": str(e)}), 404
+    except PermissionError as e:
+        return jsonify({"error": str(e)}), 403
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 @expert_bp.route('/drafts', methods=['GET'])
 def list_drafts():

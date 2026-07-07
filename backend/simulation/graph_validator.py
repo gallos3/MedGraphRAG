@@ -2,8 +2,8 @@ import json
 from typing import Dict, Any, Tuple, List
 
 VALID_SOURCE_TYPES = {"ESC", "ACC_AHA", "PubMed", "Cochrane", "ExpertPanel"}
-VALID_VALIDATION_STATUSES = {"draft", "approved", "rejected", "inactive"}
-VALID_APPROVAL_STATUSES = {"draft", "approved", "rejected", "inactive"}
+VALID_VALIDATION_STATUSES = {"draft", "under_review", "approved", "published", "rejected", "inactive"}
+VALID_APPROVAL_STATUSES = {"draft", "under_review", "approved", "published", "rejected", "inactive"}
 REQUIRED_SCORING_KEYS = {"diagnostic_accuracy", "patient_safety", "guideline_adherence", "resource_utilization", "time_to_intervention", "communication"}
 
 def validate_scenario_graph(graph: Dict[str, Any]) -> Dict[str, Any]:
@@ -61,6 +61,15 @@ def validate_scenario_graph(graph: Dict[str, Any]) -> Dict[str, Any]:
             add_error(f"Node '{node_id}' missing clinical_state")
         if "question" not in node:
             add_error(f"Node '{node_id}' missing question")
+        
+        if "evidence_assets" in node:
+            if not isinstance(node["evidence_assets"], list):
+                add_error(f"Node '{node_id}' evidence_assets must be a list")
+            else:
+                for idx, asset in enumerate(node["evidence_assets"]):
+                    if "id" not in asset or "type" not in asset or "source" not in asset:
+                        add_error(f"Node '{node_id}' evidence_assets[{idx}] missing id, type, or source")
+
         if "options" not in node:
             add_error(f"Node '{node_id}' missing options")
             continue

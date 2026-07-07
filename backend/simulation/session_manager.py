@@ -19,8 +19,8 @@ class SessionManager:
         
         # Enforce Runtime Safety: Reject non-approved scenarios
         gov = runtime.scenario.get("governance", {})
-        if gov.get("validation_status") != "approved":
-            raise ValueError(f"Cannot load scenario. Status must be 'approved'. Found: {gov.get('validation_status')}")
+        if gov.get("validation_status") not in ["approved", "published"]:
+            raise ValueError(f"Cannot load scenario. Status must be 'approved' or 'published'. Found: {gov.get('validation_status')}")
             
         self.active_sessions[runtime.state.session_id] = runtime
         return runtime

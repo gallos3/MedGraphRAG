@@ -15,8 +15,8 @@ import physiology_engine
 
 class TestIntegration(unittest.TestCase):
     def setUp(self):
-        self.approved_path = os.path.join(os.path.dirname(__file__), "scenarios", "approved", "sample_stemi.json")
-        self.draft_path = os.path.join(os.path.dirname(__file__), "scenarios", "draft", "draft_scenario.json")
+        self.approved_path = os.path.join(os.path.dirname(__file__), "scenarios", "published", "acs_stemi_001.json")
+        self.draft_path = os.path.join(os.path.dirname(__file__), "scenarios", "drafts", "acs_nstemi_001.json")
         self.session_dir = os.path.join(os.path.dirname(__file__), "scenarios", "sessions")
         os.makedirs(os.path.dirname(self.draft_path), exist_ok=True)
         os.makedirs(self.session_dir, exist_ok=True)

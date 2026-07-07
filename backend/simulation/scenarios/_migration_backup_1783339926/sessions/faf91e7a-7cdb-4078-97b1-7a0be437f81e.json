@@ -1,0 +1,99 @@
+{
+  "session_data": {
+    "session_id": "faf91e7a-7cdb-4078-97b1-7a0be437f81e",
+    "scenario_id": "acs_stemi_001",
+    "scenario_version": 1,
+    "scenario_hash": "legacy",
+    "pseudonymous_id": "anonymous",
+    "current_node": "END",
+    "cumulative_scores": {
+      "diagnostic_accuracy": 0,
+      "patient_safety": 10,
+      "guideline_adherence": 10,
+      "resource_utilization": 0,
+      "time_to_intervention": 5,
+      "communication": 0
+    },
+    "achieved_objectives": [
+      "LO2"
+    ],
+    "physiology_state": {
+      "hr": 92,
+      "sbp": 99,
+      "dbp": 60,
+      "spo2": 91,
+      "rr": 20,
+      "temp": 37.5
+    },
+    "approved_evidence_used": [
+      {
+        "source_type": "ESC",
+        "guideline": "ESC 2023 ACS",
+        "passage_id": "ehaf192"
+      }
+    ],
+    "audit_log": [
+      {
+        "timestamp": 1783102276.9676714,
+        "node_id": "n1",
+        "selected_option": "A",
+        "semantic_mapping": null,
+        "physiology_trigger": {
+          "disease_progression": "stemi_onset",
+          "time_elapsed_mins": 0
+        },
+        "physiology_effect": {
+          "treatment": "aspirin_300mg"
+        },
+        "physiology_state_before": {
+          "hr": 92,
+          "sbp": 99,
+          "dbp": 60,
+          "spo2": 91,
+          "rr": 20,
+          "temp": 37.5
+        },
+        "physiology_state_after": {
+          "hr": 92,
+          "sbp": 99,
+          "dbp": 60,
+          "spo2": 91,
+          "rr": 20,
+          "temp": 37.5
+        },
+        "objective_assessment_triggered": {
+          "LO2": "Achieved"
+        },
+        "score_deltas_applied": {
+          "diagnostic_accuracy": 0,
+          "patient_safety": 10,
+          "guideline_adherence": 10,
+          "resource_utilization": 0,
+          "time_to_intervention": 5,
+          "communication": 0
+        },
+        "approved_evidence_used": [
+          {
+            "source_type": "ESC",
+            "guideline": "ESC 2023 ACS",
+            "passage_id": "ehaf192"
+          }
+        ]
+      }
+    ]
+  },
+  "export_metadata": {
+    "exported_at": 1783102276.9677067,
+    "scenario_versions": {
+      "scenario_version": "2.1.0",
+      "guideline_version": "2023_ESC",
+      "review_version": "1.0.5"
+    },
+    "competency_mapping": {
+      "ACGME": [
+        "Medical Knowledge",
+        "Patient Care"
+      ]
+    }
+  }
+}

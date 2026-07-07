@@ -1,0 +1,299 @@
+{
+  "session_data": {
+    "session_id": "demo_session",
+    "scenario_id": "acs_stemi_001",
+    "scenario_version": 1,
+    "scenario_hash": "legacy",
+    "pseudonymous_id": "anonymous",
+    "current_node": "END",
+    "cumulative_scores": {
+      "diagnostic_accuracy": 20,
+      "patient_safety": 10,
+      "guideline_adherence": 30,
+      "resource_utilization": 0,
+      "time_to_intervention": 20,
+      "communication": 0
+    },
+    "achieved_objectives": [],
+    "physiology_state": {
+      "hr": 89,
+      "sbp": 110,
+      "dbp": 64,
+      "spo2": 95,
+      "rr": 20,
+      "temp": 37.3
+    },
+    "approved_evidence_used": [],
+    "audit_log": [
+      {
+        "timestamp": 1783326485.7506433,
+        "node_id": "n1_initial_assessment",
+        "node_title": "n1_initial_assessment",
+        "selected_option": "A",
+        "selected_option_text": "Obtain a 12-lead ECG",
+        "feedback": "Correct. A 12-lead ECG is the absolute priority to rule in or rule out a STEMI.",
+        "semantic_mapping": {
+          "option_id": "A",
+          "confidence": 0.95,
+          "rationale": "The user input matches the most critical initial diagnostic assessment option provided.",
+          "status": "auto_select"
+        },
+        "physiology_trigger": {
+          "disease_progression": "stemi_onset"
+        },
+        "physiology_effect": {},
+        "physiology_state_before": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "physiology_state_after": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "objective_assessment_triggered": {},
+        "score_deltas_applied": {
+          "diagnostic_accuracy": 10,
+          "time_to_intervention": 10,
+          "patient_safety": 0,
+          "guideline_adherence": 0,
+          "resource_utilization": 0,
+          "communication": 0
+        },
+        "approved_evidence_used": []
+      },
+      {
+        "timestamp": 1783326494.1268756,
+        "node_id": "n2_ecg_acquisition_fast",
+        "node_title": "n2_ecg_acquisition_fast",
+        "selected_option": "A",
+        "selected_option_text": "Within 10 minutes",
+        "feedback": "Correct. The 12-lead ECG must be acquired and interpreted within <=10 minutes of FMC.",
+        "semantic_mapping": {
+          "option_id": "A",
+          "confidence": 0.95,
+          "rationale": "The user input matches the provided option A exactly.",
+          "status": "auto_select"
+        },
+        "physiology_trigger": {},
+        "physiology_effect": {},
+        "physiology_state_before": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "physiology_state_after": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "objective_assessment_triggered": {},
+        "score_deltas_applied": {
+          "guideline_adherence": 10,
+          "diagnostic_accuracy": 0,
+          "patient_safety": 0,
+          "resource_utilization": 0,
+          "time_to_intervention": 0,
+          "communication": 0
+        },
+        "approved_evidence_used": []
+      },
+      {
+        "timestamp": 1783326502.0355146,
+        "node_id": "n3_ecg_interpretation_stable",
+        "node_title": "n3_ecg_interpretation_stable",
+        "selected_option": "A",
+        "selected_option_text": "Acute Anterior STEMI",
+        "feedback": "Correct. ST elevation in the precordial leads indicates an antero-apical myocardial infarction.",
+        "semantic_mapping": {
+          "option_id": "A",
+          "confidence": 0.95,
+          "rationale": "The user input matches the provided diagnosis option exactly.",
+          "status": "auto_select"
+        },
+        "physiology_trigger": {},
+        "physiology_effect": {},
+        "physiology_state_before": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "physiology_state_after": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "objective_assessment_triggered": {},
+        "score_deltas_applied": {
+          "diagnostic_accuracy": 10,
+          "patient_safety": 0,
+          "guideline_adherence": 0,
+          "resource_utilization": 0,
+          "time_to_intervention": 0,
+          "communication": 0
+        },
+        "approved_evidence_used": []
+      },
+      {
+        "timestamp": 1783326510.9502628,
+        "node_id": "n4_initial_treatment_stable",
+        "node_title": "n4_initial_treatment_stable",
+        "selected_option": "A",
+        "selected_option_text": "Aspirin, a P2Y12 inhibitor, and parenteral anticoagulation",
+        "feedback": "Correct. DAPT and an anticoagulant are the cornerstone of initial STEMI management.",
+        "semantic_mapping": {
+          "option_id": "A",
+          "confidence": 0.95,
+          "rationale": "The user input matches exactly with the description provided for option A.",
+          "status": "auto_select"
+        },
+        "physiology_trigger": {},
+        "physiology_effect": {},
+        "physiology_state_before": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "physiology_state_after": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "objective_assessment_triggered": {},
+        "score_deltas_applied": {
+          "guideline_adherence": 10,
+          "patient_safety": 10,
+          "diagnostic_accuracy": 0,
+          "resource_utilization": 0,
+          "time_to_intervention": 0,
+          "communication": 0
+        },
+        "approved_evidence_used": []
+      },
+      {
+        "timestamp": 1783326519.4206233,
+        "node_id": "n5_reperfusion_uncomplicated",
+        "node_title": "n5_reperfusion_uncomplicated",
+        "selected_option": "A",
+        "selected_option_text": "Primary PCI with a door-to-balloon time of < 90 minutes",
+        "feedback": "Correct. Primary PCI within 90 minutes is the gold standard.",
+        "semantic_mapping": {
+          "option_id": "A",
+          "confidence": 0.95,
+          "rationale": "The user input matches the available option A exactly.",
+          "status": "auto_select"
+        },
+        "physiology_trigger": {},
+        "physiology_effect": {},
+        "physiology_state_before": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "physiology_state_after": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "objective_assessment_triggered": {},
+        "score_deltas_applied": {
+          "guideline_adherence": 10,
+          "time_to_intervention": 10,
+          "diagnostic_accuracy": 0,
+          "patient_safety": 0,
+          "resource_utilization": 0,
+          "communication": 0
+        },
+        "approved_evidence_used": []
+      },
+      {
+        "timestamp": 1783326526.7670581,
+        "node_id": "n7_debrief_success",
+        "node_title": "n7_debrief_success",
+        "selected_option": "A",
+        "selected_option_text": "End Simulation and view OSCE Report Card",
+        "feedback": "Simulation completed.",
+        "semantic_mapping": {
+          "option_id": "A",
+          "confidence": 0.95,
+          "rationale": "The user's input matches the available option exactly.",
+          "status": "auto_select"
+        },
+        "physiology_trigger": {},
+        "physiology_effect": {},
+        "physiology_state_before": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "physiology_state_after": {
+          "hr": 89,
+          "sbp": 110,
+          "dbp": 64,
+          "spo2": 95,
+          "rr": 20,
+          "temp": 37.3
+        },
+        "objective_assessment_triggered": {},
+        "score_deltas_applied": {
+          "diagnostic_accuracy": 0,
+          "patient_safety": 0,
+          "guideline_adherence": 0,
+          "resource_utilization": 0,
+          "time_to_intervention": 0,
+          "communication": 0
+        },
+        "approved_evidence_used": []
+      }
+    ]
+  },
+  "export_metadata": {
+    "exported_at": 1783326526.7676654,
+    "scenario_versions": {
+      "scenario_version": "3.0.0",
+      "guideline_version": "2023_ESC",
+      "review_version": "2.0.0"
+    },
+    "competency_mapping": {
+      "ACGME": [
+        "Medical Knowledge",
+        "Patient Care",
+        "Practice-based Learning"
+      ]
+    }
+  }
+}

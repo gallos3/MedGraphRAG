@@ -1,0 +1,112 @@
+{
+  "scenario_id": "acs_stemi_001",
+  "versions": {
+    "scenario_version": "2.1.0",
+    "guideline_version": "2023_ESC",
+    "review_version": "1.0.5"
+  },
+  "title": "Acute Anterior STEMI",
+  "governance": {
+    "validation_status": "draft",
+    "clinical_review": {
+      "reviewer": "Dr. Smith",
+      "status": "approved",
+      "timestamp": "2026-07-02T10:00:00Z"
+    },
+    "evidence_review": {
+      "reviewer": "Dr. Johnson",
+      "status": "approved",
+      "timestamp": "2026-07-02T10:15:00Z"
+    },
+    "approval_history": [
+      {
+        "status": "draft",
+        "timestamp": "2026-07-01T09:00:00Z",
+        "actor": "System"
+      },
+      {
+        "status": "approved",
+        "timestamp": "2026-07-02T10:15:00Z",
+        "actor": "Dr. Smith"
+      }
+    ]
+  },
+  "educational_framework": {
+    "learning_objectives": [
+      "LO1: Rapidly identify STEMI on ECG.",
+      "LO2: Administer early antiplatelet therapy without delay.",
+      "LO3: Activate the cath lab within the golden hour."
+    ],
+    "competency_mapping": {
+      "ACGME": [
+        "Medical Knowledge",
+        "Patient Care"
+      ]
+    }
+  },
+  "ground_truth": {
+    "true_diagnosis": "Acute Anterior STEMI",
+    "disease_severity": "High risk - Killip Class II",
+    "culprit_lesion": "Proximal LAD",
+    "hidden_findings": "Mild mitral regurgitation on echo not clinically apparent until auscultated."
+  },
+  "start_node": "n1",
+  "nodes": {
+    "n1": {
+      "clinical_state": {
+        "physiology_triggers": {
+          "disease_progression": "stemi_onset",
+          "time_elapsed_mins": 0
+        },
+        "patient_status": "Dizzy, severe chest pain"
+      },
+      "question": "What is your immediate next step?",
+      "options": {
+        "A": {
+          "text": "Administer 300mg Aspirin PO",
+          "next_node": "END",
+          "physiology_effects": {
+            "treatment": "aspirin_300mg"
+          },
+          "feedback": "Aspirin is essential for suspected STEMI.",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 0,
+            "time_to_intervention": 5,
+            "communication": 0
+          },
+          "objective_assessment": {
+            "LO2": "Achieved"
+          },
+          "evidence_pathways": {
+            "ESC_Pathway": {
+              "source_type": "ESC",
+              "guideline": "ESC 2023 ACS",
+              "passage_id": "ehaf192",
+              "evidence_level": "Class I, Level A",
+              "approval_status": "approved",
+              "approved_by": "Dr. Johnson",
+              "rationale": "ESC primary recommendation."
+            },
+            "PubMed_Trial": {
+              "source_type": "PubMed",
+              "publication": "Recent Trial 2025",
+              "pmid": "39001234",
+              "approval_status": "rejected",
+              "rationale": "Trial results not yet widely adopted."
+            }
+          }
+        }
+      }
+    }
+  },
+  "audit": {
+    "created_by": "System",
+    "created_at": "2026-07-06T00:00:00Z",
+    "edited_by": "System",
+    "edited_at": "2026-07-06T00:00:00Z",
+    "change_reason": "Initial migration"
+  }
+}
