@@ -252,6 +252,60 @@ def change_status(scenario_id: str,
     return _build_summary(data, new_status, f"{scenario_id}.json")
 
 
+def create_blank_draft(scenario_id: str, title: str, actor: str = "System") -> Dict:
+    """
+    Creates a new blank scenario draft.
+    """
+    filepath, _ = _find_scenario_file(scenario_id)
+    if filepath:
+        raise FileExistsError(f"Scenario '{scenario_id}' already exists.")
+
+    now = _now_iso()
+    new_data = {
+        "scenario_id": scenario_id,
+        "title": title,
+        "versions": {
+            "scenario_version": "1.0.0",
+            "guideline_version": "1.0",
+            "review_version": "1.0"
+        },
+        "governance": {
+            "validation_status": "draft",
+            "clinical_review": {},
+            "evidence_review": {},
+            "approval_history": []
+        },
+        "educational_framework": {
+            "learning_objectives": [],
+            "competency_mapping": {}
+        },
+        "ground_truth": {},
+        "audit": {
+            "created_by": actor,
+            "created_at": now,
+            "edited_by": actor,
+            "edited_at": now,
+            "change_reason": "Initial creation"
+        },
+        "start_node": "start",
+        "nodes": {
+            "start": {
+                "question": "Start Scenario",
+                "type": "start",
+                "clinical_state": {
+                    "patient_status": "Initial Presentation",
+                    "mediaUrl": ""
+                },
+                "evidence_assets": [],
+                "options": {}
+            }
+        }
+    }
+
+    dest = os.path.join(LIFECYCLE_DIRS["draft"], f"{scenario_id}.json")
+    _save_json(dest, new_data)
+    return _build_summary(new_data, "draft", f"{scenario_id}.json")
+
 def update_draft(scenario_id: str, new_data: Dict, actor: str = "System") -> Dict:
     """
     Update a draft scenario with new graph data.

@@ -53,6 +53,87 @@ function hashShort(hash) {
   return hash.slice(0, 8) + "…";
 }
 
+// ─── Create Draft Modal ────────────────────────────────────────────────────────
+function CreateDraftModal({ onClose, onSuccess }) {
+  const [newId, setNewId] = useState("");
+  const [newTitle, setNewTitle] = useState("Untitled Scenario");
+  const [actor, setActor] = useState("Expert User");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleCreate = async () => {
+    if (!newId.trim()) { setError("Scenario ID is required."); return; }
+    setLoading(true); setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/expert/drafts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario_id: newId.trim(), title: newTitle.trim(), actor: actor.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Creation failed.");
+      onSuccess(data.scenario);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-white font-bold text-lg">Create Blank Scenario</h3>
+          <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors text-xl">✕</button>
+        </div>
+        <div className="space-y-3">
+          <div>
+            <label className="block text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">New Scenario ID</label>
+            <input
+              value={newId}
+              onChange={e => setNewId(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
+              placeholder="e.g. acs_nstemi_002"
+              className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">Title</label>
+            <input
+              value={newTitle}
+              onChange={e => setNewTitle(e.target.value)}
+              className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">Author</label>
+            <input
+              value={actor}
+              onChange={e => setActor(e.target.value)}
+              className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <div className="bg-red-900/40 border border-red-500/40 text-red-300 text-sm rounded-lg px-3 py-2">{error}</div>
+        )}
+        
+        <div className="flex gap-3 pt-1">
+          <button onClick={onClose} className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors">Cancel</button>
+          <button
+            onClick={handleCreate}
+            disabled={loading}
+            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-sm font-bold transition-colors"
+          >
+            {loading ? "Creating…" : "Create Blank Draft"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Clone Modal ───────────────────────────────────────────────────────────────
 function CloneModal({ scenario, onClose, onSuccess }) {
   const [newId, setNewId]     = useState("");
@@ -94,7 +175,7 @@ function CloneModal({ scenario, onClose, onSuccess }) {
             <label className="block text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">New Scenario ID</label>
             <input
               value={newId}
-              onChange={e => setNewId(e.target.value)}
+              onChange={e => setNewId(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
               placeholder="e.g. acs_nstemi_002"
               className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
             />
@@ -330,6 +411,8 @@ export default function ScenarioCatalog({ onBack, onOpenInEditor }) {
   const [error, setError]       = useState(null);
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch]     = useState("");
+  const [showCloneModal, setShowCloneModal] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
   const fetchScenarios = useCallback(async () => {
@@ -370,6 +453,12 @@ export default function ScenarioCatalog({ onBack, onOpenInEditor }) {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-gray-500 text-xs">{scenarios.length} scenario{scenarios.length !== 1 ? 's' : ''}</span>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-bold transition-colors"
+          >
+            + Create Blank Scenario
+          </button>
           <button
             onClick={fetchScenarios}
             className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg text-sm transition-colors"
@@ -473,6 +562,29 @@ export default function ScenarioCatalog({ onBack, onOpenInEditor }) {
           </div>
         )}
       </div>
+
+      {showCreateModal && (
+        <CreateDraftModal
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={(s) => {
+            setShowCreateModal(false);
+            onOpenInEditor(s.id);
+          }}
+        />
+      )}
+
+      {/* Clone Modal */}
+      {showCloneModal && (
+        <CloneModal
+          scenario={showCloneModal}
+          onClose={() => setShowCloneModal(null)}
+          onSuccess={(s) => {
+            setShowCloneModal(null);
+            fetchScenarios();
+            onOpenInEditor(s.id);
+          }}
+        />
+      )}
 
       {/* Details Drawer */}
       {selectedId && (

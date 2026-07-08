@@ -196,6 +196,27 @@ def list_drafts():
     return jsonify({"drafts": drafts})
 
 
+@expert_bp.route('/drafts', methods=['POST'])
+def create_draft_scenario():
+    """Creates a new blank draft scenario."""
+    req = request.json or {}
+    scenario_id = req.get('scenario_id')
+    title = req.get('title', 'Untitled Scenario')
+    actor = req.get('actor', 'Workspace Author')
+    
+    if not scenario_id:
+        return jsonify({"error": "'scenario_id' is required."}), 400
+    scenario_id = secure_filename(scenario_id)
+    
+    from .catalog_manager import create_blank_draft
+    try:
+        summary = create_blank_draft(scenario_id, title=title, actor=actor)
+        return jsonify({"success": True, "scenario": summary}), 201
+    except FileExistsError as e:
+        return jsonify({"error": str(e)}), 409
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @expert_bp.route('/drafts/<scenario_id>', methods=['GET'])
 def get_draft(scenario_id):
     """Returns the scenario JSON and its associated evidence report."""

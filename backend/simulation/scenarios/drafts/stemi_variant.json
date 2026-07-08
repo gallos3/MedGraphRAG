@@ -1,0 +1,87 @@
+{
+  "scenario_id": "stemi_variant",
+  "title": "stemi_variant",
+  "versions": {
+    "scenario_version": "1.0.0",
+    "guideline_version": "1.0",
+    "review_version": "1.0"
+  },
+  "governance": {
+    "validation_status": "draft",
+    "clinical_review": {},
+    "evidence_review": {}
+  },
+  "educational_framework": {
+    "learning_objectives": [],
+    "competency_mapping": {}
+  },
+  "ground_truth": {},
+  "audit": {
+    "created_by": "Workspace Author",
+    "created_at": "2026-07-08T16:18:18Z",
+    "edited_by": "Workspace Author",
+    "edited_at": "2026-07-08T16:18:18Z",
+    "change_reason": "Cloned from workspace_draft"
+  },
+  "start_node": "start",
+  "nodes": {
+    "node_1783524682887": {
+      "question": "Stemi",
+      "type": "clinical_state",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {
+        "opt_spbqr65l6": {
+          "text": "Transition",
+          "next_node": "node_1783527232357",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          },
+          "evidence_pathways": {}
+        }
+      }
+    },
+    "start": {
+      "question": "Start Scenario",
+      "type": "start",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {
+        "opt_1o5qbxx9f": {
+          "text": "Transition",
+          "next_node": "node_1783524682887",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          },
+          "evidence_pathways": {}
+        }
+      }
+    },
+    "node_1783527232357": {
+      "question": "New Node",
+      "type": "clinical_state",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {}
+    }
+  }
+}

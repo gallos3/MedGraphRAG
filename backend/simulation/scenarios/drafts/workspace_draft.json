@@ -21,11 +21,35 @@
     "created_by": "System",
     "created_at": "2026-07-07T12:00:00Z",
     "edited_by": "Medical Educator",
-    "edited_at": "2026-07-08T15:31:38Z",
+    "edited_at": "2026-07-08T16:14:07Z",
     "change_reason": "Visual workspace authoring update"
   },
   "start_node": "start",
   "nodes": {
+    "node_1783524682887": {
+      "question": "Stemi",
+      "type": "clinical_state",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {
+        "opt_spbqr65l6": {
+          "text": "Transition",
+          "next_node": "node_1783527232357",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          },
+          "evidence_pathways": {}
+        }
+      }
+    },
     "start": {
       "question": "Start Scenario",
       "type": "start",
@@ -35,7 +59,7 @@
       },
       "evidence_assets": [],
       "options": {
-        "opt_bmmihfojs": {
+        "opt_1o5qbxx9f": {
           "text": "Transition",
           "next_node": "node_1783524682887",
           "scoring": {
@@ -50,7 +74,7 @@
         }
       }
     },
-    "node_1783524682887": {
+    "node_1783527232357": {
       "question": "New Node",
       "type": "clinical_state",
       "clinical_state": {

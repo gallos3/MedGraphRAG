@@ -27,12 +27,7 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
   const [activeDraftId, setActiveDraftId] = useState(scenarioId);
 
   const cyRef = useRef(null);
-  // cyKey is a counter — increments each time react-cytoscapejs passes a NEW
-  // cy instance (i.e. after elements change rebuilds the graph).
-  // Using a counter (not boolean) guarantees the useEffect always re-fires.
-  const [cyKey, setCyKey] = useState(0);
-  
-  // Use refs for connection state to avoid constant rebinding of event listeners
+  const listenersBoundRef = useRef(false);
   const isConnectingRef = useRef(false);
   const sourceNodeIdRef = useRef(null);
 
@@ -146,36 +141,17 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
     setSelectedNode(null);
   }, []);
 
-  // Bind listeners to the cy instance whenever it changes.
-  // cyKey is a counter that increments each time the cy prop callback
-  // receives a NEW cy object (which happens when react-cytoscapejs tears down
-  // and rebuilds the graph after elements change). Using a counter instead of
-  // a boolean guarantees the useEffect always re-fires on a new instance.
-  useEffect(() => {
-    const cy = cyRef.current;
-    if (!cy) return;
-
-    cy.on('tap', 'node', handleNodeClick);
-    cy.on('tap', 'edge', handleEdgeClick);
-    const bgTap = (e) => {
-      if (e.target === cy) {
-        setSelectedNode(null);
-        setSelectedEdge(null);
-        if (isConnectingRef.current) {
-          isConnectingRef.current = false;
-          sourceNodeIdRef.current = null;
-          setIsConnecting(false);
-        }
+  const bgTap = useCallback((e) => {
+    if (e.target === cyRef.current) {
+      setSelectedNode(null);
+      setSelectedEdge(null);
+      if (isConnectingRef.current) {
+        isConnectingRef.current = false;
+        sourceNodeIdRef.current = null;
+        setIsConnecting(false);
       }
-    };
-    cy.on('tap', bgTap);
-
-    return () => {
-      cy.off('tap', 'node', handleNodeClick);
-      cy.off('tap', 'edge', handleEdgeClick);
-      cy.off('tap', bgTap);
-    };
-  }, [cyKey, handleNodeClick, handleEdgeClick]);
+    }
+  }, []);
 
   const addNode = () => {
     const newNodeId = `node_${Date.now()}`;
@@ -299,6 +275,29 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
     }
   };
 
+  const handleSaveAs = async () => {
+    const newId = window.prompt("Enter new Scenario ID (e.g. acs_stemi_002):");
+    if (!newId) return;
+    const newTitle = window.prompt("Enter new Scenario Title:", "Cloned Scenario");
+    if (!newTitle) return;
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/expert/scenarios/${activeDraftId}/clone`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ new_id: newId, new_title: newTitle, cloned_by: "Workspace Author" })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to clone.");
+      
+      setValidationMessages([`✅ Cloned successfully to ${newId}. Context switched.`]);
+      setActiveDraftId(newId);
+      setScenarioStatus("draft");
+    } catch (e) {
+      setValidationMessages([`❌ Clone Error: ${e.message}`]);
+    }
+  };
+
   const runValidation = () => {
     const msgs = [];
     if (cyRef.current) {
@@ -342,9 +341,15 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
           <button
             onClick={saveScenario}
             disabled={scenarioStatus && scenarioStatus !== 'draft'}
-            className={`w-full py-2 rounded text-sm font-bold shadow mb-4 ${scenarioStatus && scenarioStatus !== 'draft' ? 'bg-gray-700 text-gray-500 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500'}`}
+            className={`w-full py-2 rounded text-sm font-bold shadow mb-2 ${scenarioStatus && scenarioStatus !== 'draft' ? 'bg-gray-700 text-gray-500 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500'}`}
           >
             💾 Save to Backend
+          </button>
+          <button
+            onClick={handleSaveAs}
+            className="w-full py-2 bg-indigo-700 hover:bg-indigo-600 rounded text-sm font-bold shadow mb-4"
+          >
+            📑 Save As...
           </button>
           <button onClick={addNode} className="w-full py-2 bg-blue-600 hover:bg-blue-500 rounded text-sm font-bold">
             + Create Node
@@ -399,12 +404,15 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
           elements={elements}
           style={{ width: '100%', height: '100%' }}
           cy={(cy) => {
-            // Compare identity: only increment cyKey when react-cytoscapejs
-            // passes a genuinely new cy instance (after graph rebuild).
-            // On normal re-renders it passes the same instance — cyKey stays put.
             if (cyRef.current !== cy) {
               cyRef.current = cy;
-              setCyKey(k => k + 1);
+              listenersBoundRef.current = false;
+            }
+            if (!listenersBoundRef.current && cyRef.current) {
+               cyRef.current.on('tap', 'node', handleNodeClick);
+               cyRef.current.on('tap', 'edge', handleEdgeClick);
+               cyRef.current.on('tap', bgTap);
+               listenersBoundRef.current = true;
             }
           }}
           stylesheet={[
