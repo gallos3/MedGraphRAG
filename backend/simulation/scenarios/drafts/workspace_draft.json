@@ -1,0 +1,64 @@
+{
+  "scenario_id": "workspace_draft",
+  "title": "Workspace Draft",
+  "versions": {
+    "scenario_version": "1.0.0",
+    "guideline_version": "1.0",
+    "review_version": "1.0"
+  },
+  "governance": {
+    "validation_status": "draft",
+    "clinical_review": {},
+    "evidence_review": {},
+    "approval_history": []
+  },
+  "educational_framework": {
+    "learning_objectives": [],
+    "competency_mapping": {}
+  },
+  "ground_truth": {},
+  "audit": {
+    "created_by": "System",
+    "created_at": "2026-07-07T12:00:00Z",
+    "edited_by": "Medical Educator",
+    "edited_at": "2026-07-08T15:31:38Z",
+    "change_reason": "Visual workspace authoring update"
+  },
+  "start_node": "start",
+  "nodes": {
+    "start": {
+      "question": "Start Scenario",
+      "type": "start",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {
+        "opt_bmmihfojs": {
+          "text": "Transition",
+          "next_node": "node_1783524682887",
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          },
+          "evidence_pathways": {}
+        }
+      }
+    },
+    "node_1783524682887": {
+      "question": "New Node",
+      "type": "clinical_state",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {}
+    }
+  }
+}

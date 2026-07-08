@@ -12,6 +12,7 @@ from .catalog_manager import (
     clone_scenario,
     change_status,
     delete_draft,
+    update_draft,
 )
 
 def compute_scenario_hash(scenario_data: dict) -> str:
@@ -262,6 +263,30 @@ def update_pathway(scenario_id):
         return jsonify({"success": True, "message": "Pathway updated"})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@expert_bp.route('/drafts/<scenario_id>', methods=['PUT'])
+def update_draft_scenario(scenario_id):
+    """
+    Updates the nodes and start_node of a draft scenario.
+    """
+    scenario_id = secure_filename(scenario_id)
+    req = request.json or {}
+    actor = req.get("actor", "Workspace Author")
+    
+    try:
+        summary = update_draft(scenario_id, req, actor=actor)
+        return jsonify({"success": True, "scenario": summary})
+    except FileNotFoundError as e:
+        return jsonify({"error": str(e)}), 404
+    except PermissionError as e:
+        return jsonify({"error": str(e)}), 403
+    except ValueError as e:
+        # Schema validation error
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 
 
 @expert_bp.route('/drafts/<scenario_id>/approve', methods=['POST'])

@@ -137,7 +137,7 @@ function CloneModal({ scenario, onClose, onSuccess }) {
 }
 
 // ─── Scenario Details Panel ─────────────────────────────────────────────────────
-function ScenarioDetailsPanel({ scenarioId, onClose, onRefresh }) {
+function ScenarioDetailsPanel({ scenarioId, onClose, onRefresh, onOpenInEditor }) {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -278,6 +278,14 @@ function ScenarioDetailsPanel({ scenarioId, onClose, onRefresh }) {
               </button>
             ))}
 
+            {/* Open in Editor */}
+            <button
+              onClick={() => { onClose(); onOpenInEditor(scenarioId); }}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition-colors"
+            >
+              ✏️ Open in Editor
+            </button>
+
             {/* Clone */}
             <button
               onClick={() => setCloneOpen(true)}
@@ -316,7 +324,7 @@ function ScenarioDetailsPanel({ scenarioId, onClose, onRefresh }) {
 }
 
 // ─── Main Catalog View ─────────────────────────────────────────────────────────
-export default function ScenarioCatalog({ onBack }) {
+export default function ScenarioCatalog({ onBack, onOpenInEditor }) {
   const [scenarios, setScenarios] = useState([]);
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(null);
@@ -472,6 +480,7 @@ export default function ScenarioCatalog({ onBack }) {
           scenarioId={selectedId}
           onClose={() => setSelectedId(null)}
           onRefresh={() => { setSelectedId(null); fetchScenarios(); }}
+          onOpenInEditor={onOpenInEditor}
         />
       )}
     </div>

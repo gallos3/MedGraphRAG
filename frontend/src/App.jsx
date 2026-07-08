@@ -3,6 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Line
 import CytoscapeComponent from "react-cytoscapejs";
 import ReactMarkdown from "react-markdown";
 import ScenarioCatalog from "./ScenarioCatalog";
+import ScenarioAuthoringWorkspace from "./ScenarioAuthoringWorkspace";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5050";
 /** Το browser STT συχνά χωρίζει «2024» σε «20 24» — ενώνουμε πριν σταλεί στο backend. */
@@ -64,8 +65,9 @@ export default function App() {
   // Privacy Switch
   const [isWebSearchEnabled, setIsWebSearchEnabled] = useState(false);
 
-  // Top-level view mode: 'simulation' | 'catalog'
+  // Top-level view mode: 'simulation' | 'catalog' | 'authoring'
   const [appView, setAppView] = useState('simulation');
+  const [authoringScenarioId, setAuthoringScenarioId] = useState(null);
   const recognitionRef = useRef(null);
   const abortControllerRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -786,7 +788,17 @@ export default function App() {
     <div className="flex flex-col h-screen bg-gray-900 text-white">
       {/* CATALOG VIEW — full-page takeover */}
       {appView === 'catalog' && (
-        <ScenarioCatalog onBack={() => setAppView('simulation')} />
+        <ScenarioCatalog
+          onBack={() => setAppView('simulation')}
+          onOpenInEditor={(id) => { setAuthoringScenarioId(id); setAppView('authoring'); }}
+        />
+      )}
+      {/* AUTHORING WORKSPACE VIEW */}
+      {appView === 'authoring' && (
+        <ScenarioAuthoringWorkspace
+          scenarioId={authoringScenarioId || 'workspace_draft'}
+          onBack={() => setAppView('catalog')}
+        />
       )}
       {appView === 'simulation' && (<>
       {/* HEADER */}
@@ -806,12 +818,20 @@ export default function App() {
           </button>
         </div>
         {/* Expert Authoring Button */}
-        <button
-          onClick={() => setAppView('catalog')}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
-        >
-          <span>✍</span> Author
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setAppView('authoring')}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
+          >
+            <span>🛠</span> Workspace
+          </button>
+          <button
+            onClick={() => setAppView('catalog')}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
+          >
+            <span>✍</span> Catalog
+          </button>
+        </div>
       </header>
 
       {/* VITALS MONITOR BAR */}

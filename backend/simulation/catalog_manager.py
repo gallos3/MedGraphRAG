@@ -21,6 +21,7 @@ import shutil
 import copy
 import time
 from typing import List, Dict, Any, Optional
+from .graph_validator import validate_scenario_graph
 
 # Lifecycle directories — relative to this file's location
 _BASE_DIR = os.path.join(os.path.dirname(__file__), "scenarios")
@@ -249,6 +250,41 @@ def change_status(scenario_id: str,
     os.remove(filepath)
 
     return _build_summary(data, new_status, f"{scenario_id}.json")
+
+
+def update_draft(scenario_id: str, new_data: Dict, actor: str = "System") -> Dict:
+    """
+    Update a draft scenario with new graph data.
+    Implements a controlled merge: overwrites only nodes, start_node,
+    while preserving identity, governance, and auditing (except edited_at).
+    """
+    filepath, status = _find_scenario_file(scenario_id)
+    if not filepath:
+        raise FileNotFoundError(f"Scenario '{scenario_id}' not found.")
+    if status != "draft":
+        raise PermissionError("Only draft scenarios may be updated.")
+
+    data = _load_json(filepath)
+
+    # Apply controlled merge
+    if "nodes" in new_data:
+        data["nodes"] = new_data["nodes"]
+    if "start_node" in new_data:
+        data["start_node"] = new_data["start_node"]
+
+    # Validate before saving
+    val_result = validate_scenario_graph(data)
+    if not val_result["valid"]:
+        raise ValueError(f"Schema Validation Failed: {val_result['errors']}")
+
+    # Update audit
+    audit = data.setdefault("audit", {})
+    audit["edited_by"] = actor
+    audit["edited_at"] = _now_iso()
+    audit["change_reason"] = "Visual workspace authoring update"
+
+    _save_json(filepath, data)
+    return _build_summary(data, status, f"{scenario_id}.json")
 
 
 def delete_draft(scenario_id: str) -> bool:
