@@ -1,15 +1,16 @@
 {
-  "scenario_id": "02",
-  "title": "gallos3_2",
+  "scenario_id": "01",
+  "title": "gallos3",
   "versions": {
     "scenario_version": "1.0.0",
     "guideline_version": "1.0",
     "review_version": "1.0"
   },
   "governance": {
-    "validation_status": "draft",
+    "validation_status": "under_review",
     "clinical_review": {},
-    "evidence_review": {}
+    "evidence_review": {},
+    "approval_history": []
   },
   "educational_framework": {
     "learning_objectives": [],
@@ -17,11 +18,11 @@
   },
   "ground_truth": {},
   "audit": {
-    "created_by": "Workspace Author",
-    "created_at": "2026-07-08T16:40:26Z",
-    "edited_by": "Workspace Author",
-    "edited_at": "2026-07-08T16:40:26Z",
-    "change_reason": "Cloned from 01"
+    "created_by": "Ioannis",
+    "created_at": "2026-07-08T16:39:10Z",
+    "edited_by": "Expert User",
+    "edited_at": "2026-07-08T17:14:33Z",
+    "change_reason": "Moved to under_review"
   },
   "start_node": "start",
   "nodes": {

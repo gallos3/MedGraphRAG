@@ -27,7 +27,6 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
   const [activeDraftId, setActiveDraftId] = useState(scenarioId);
 
   const cyRef = useRef(null);
-  const listenersBoundRef = useRef(false);
   const isConnectingRef = useRef(false);
   const sourceNodeIdRef = useRef(null);
 
@@ -404,16 +403,16 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
           elements={elements}
           style={{ width: '100%', height: '100%' }}
           cy={(cy) => {
-            if (cyRef.current !== cy) {
-              cyRef.current = cy;
-              listenersBoundRef.current = false;
-            }
-            if (!listenersBoundRef.current && cyRef.current) {
-               cyRef.current.on('tap', 'node', handleNodeClick);
-               cyRef.current.on('tap', 'edge', handleEdgeClick);
-               cyRef.current.on('tap', bgTap);
-               listenersBoundRef.current = true;
-            }
+            cyRef.current = cy;
+            // Explicitly unbind and rebind on every render cycle to ensure listeners
+            // survive react-cytoscapejs internal patches and always capture fresh state.
+            cy.removeListener('tap', 'node', handleNodeClick);
+            cy.removeListener('tap', 'edge', handleEdgeClick);
+            cy.removeListener('tap', bgTap);
+
+            cy.on('tap', 'node', handleNodeClick);
+            cy.on('tap', 'edge', handleEdgeClick);
+            cy.on('tap', bgTap);
           }}
           stylesheet={[
             {
@@ -476,7 +475,7 @@ export default function ScenarioAuthoringWorkspace({ scenarioId = 'workspace_dra
 
       {/* RIGHT SIDEBAR: Editor */}
       {selectedNode && !isPreviewMode && (
-        <div className="w-80 shrink-0 bg-gray-900 border-l border-gray-700 flex flex-col">
+        <div className="absolute right-0 top-0 h-full z-50 w-80 bg-gray-900 border-l border-gray-700 flex flex-col shadow-2xl">
           <div className="p-4 border-b border-gray-700">
             <h2 className="font-bold text-indigo-400">Edit Node</h2>
           </div>

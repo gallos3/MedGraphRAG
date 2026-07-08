@@ -21,13 +21,13 @@
     "created_by": "System",
     "created_at": "2026-07-07T12:00:00Z",
     "edited_by": "Medical Educator",
-    "edited_at": "2026-07-08T16:14:07Z",
+    "edited_at": "2026-07-08T17:14:08Z",
     "change_reason": "Visual workspace authoring update"
   },
   "start_node": "start",
   "nodes": {
     "node_1783524682887": {
-      "question": "Stemi",
+      "question": "Stemi2",
       "type": "clinical_state",
       "clinical_state": {
         "patient_status": "",
@@ -35,7 +35,7 @@
       },
       "evidence_assets": [],
       "options": {
-        "opt_spbqr65l6": {
+        "opt_sxojgr75p": {
           "text": "Transition",
           "next_node": "node_1783527232357",
           "scoring": {
@@ -50,6 +50,16 @@
         }
       }
     },
+    "node_1783527232357": {
+      "question": "στεμ",
+      "type": "clinical_state",
+      "clinical_state": {
+        "patient_status": "",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {}
+    },
     "start": {
       "question": "Start Scenario",
       "type": "start",
@@ -59,7 +69,7 @@
       },
       "evidence_assets": [],
       "options": {
-        "opt_1o5qbxx9f": {
+        "opt_j5owjx09w": {
           "text": "Transition",
           "next_node": "node_1783524682887",
           "scoring": {
@@ -73,16 +83,6 @@
           "evidence_pathways": {}
         }
       }
-    },
-    "node_1783527232357": {
-      "question": "New Node",
-      "type": "clinical_state",
-      "clinical_state": {
-        "patient_status": "",
-        "mediaUrl": ""
-      },
-      "evidence_assets": [],
-      "options": {}
     }
   }
 }
