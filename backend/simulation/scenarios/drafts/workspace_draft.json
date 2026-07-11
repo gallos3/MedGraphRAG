@@ -20,9 +20,9 @@
   "audit": {
     "created_by": "System",
     "created_at": "2026-07-07T12:00:00Z",
-    "edited_by": "Medical Educator",
-    "edited_at": "2026-07-08T17:14:08Z",
-    "change_reason": "Visual workspace authoring update"
+    "edited_by": "Expert User",
+    "edited_at": "2026-07-08T17:18:08Z",
+    "change_reason": "Moved to draft"
   },
   "start_node": "start",
   "nodes": {

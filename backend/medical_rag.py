@@ -98,7 +98,7 @@ def _cosine_sim(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     b_norm = b / (np.linalg.norm(b, axis=1, keepdims=True) + 1e-9)
     return np.dot(a_norm, b_norm.T)
 
-def search_medical_corpus(question: str, k: int = 3) -> List[str]:
+def search_medical_corpus(question: str, k: int = 3, max_chars: int = 300) -> List[str]:
     if not _preload_done:
         _preload_lock.wait(timeout=30)
     _ensure_ready()
@@ -116,12 +116,12 @@ def search_medical_corpus(question: str, k: int = 3) -> List[str]:
         sims = _cosine_sim(q_emb, _EMBEDDINGS)
         idxs = np.argsort(-sims[0])[: min(k, _EMBEDDINGS.shape[0])]
 
-    MAX_CHARS = 300  # Κρατάμε μόνο τα πρώτα 300 chars ανά passage για μικρότερο prompt
     passages: List[str] = []
     for idx in idxs:
         doc = _MEDICAL_DOCS[int(idx)]
         src = doc.get("source", "")
-        txt = doc.get("text", "")[:MAX_CHARS]
+        # Use max_chars if greater than 0, otherwise return the full passage
+        txt = doc.get("text", "")[:max_chars] if max_chars > 0 else doc.get("text", "")
         passages.append(f"[{src}] {txt}")
 
     return passages

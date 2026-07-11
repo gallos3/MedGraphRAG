@@ -4,6 +4,7 @@ import CytoscapeComponent from "react-cytoscapejs";
 import ReactMarkdown from "react-markdown";
 import ScenarioCatalog from "./ScenarioCatalog";
 import ScenarioAuthoringWorkspace from "./ScenarioAuthoringWorkspace";
+import ConversationalCreator from "./ConversationalCreator";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5050";
 /** Το browser STT συχνά χωρίζει «2024» σε «20 24» — ενώνουμε πριν σταλεί στο backend. */
@@ -800,6 +801,13 @@ export default function App() {
           onBack={() => setAppView('catalog')}
         />
       )}
+      {/* CONVERSATIONAL AUTHORING VIEW */}
+      {appView === 'authoring_chat' && (
+        <ConversationalCreator
+          onGoToEditor={(id) => { setAuthoringScenarioId(id); setAppView('authoring'); }}
+          onBackToCatalog={() => setAppView('catalog')}
+        />
+      )}
       {appView === 'simulation' && (<>
       {/* HEADER */}
       <header className="p-4 bg-gray-800 shadow-md flex justify-between items-center relative z-10">
@@ -820,16 +828,16 @@ export default function App() {
         {/* Expert Authoring Button */}
         <div className="flex gap-2">
           <button
-            onClick={() => setAppView('authoring')}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
+            onClick={() => setAppView('authoring_chat')}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold text-sm transition-colors"
           >
-            <span>🛠</span> Workspace
+            Scenario Copilot (Chat)
           </button>
           <button
             onClick={() => setAppView('catalog')}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
+            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded font-semibold text-sm transition-colors flex items-center gap-2"
           >
-            <span>✍</span> Catalog
+            <span>📚</span> Expert Mode
           </button>
         </div>
       </header>

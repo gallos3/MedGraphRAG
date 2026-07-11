@@ -160,7 +160,64 @@ def ask_voice():
         print(f"[VOICE ERROR] {e}")
         return jsonify({"error": str(e)}), 500
 
+# =============================================================================
+# CONVERSATIONAL AUTHORING ENDPOINTS (PHASE 4A)
+# =============================================================================
+@app.route("/authoring/chat", methods=["POST"])
+def authoring_chat():
+    from simulation.authoring_agent import AuthoringAgent
+    data = request.get_json()
+    session_id = data.get("session_id", "default_session")
+    message = data.get("message", "").strip()
 
+    if not message:
+        return jsonify({"error": "Empty message."}), 400
+
+    agent = AuthoringAgent(session_id)
+    response_text = agent.process_message(message)
+    
+    return jsonify({
+        "result": response_text,
+        "state": agent.state.dict()
+    })
+
+@app.route("/authoring/voice", methods=["POST"])
+def authoring_voice():
+    from simulation.authoring_agent import AuthoringAgent
+    from voice_processor import voice_processor
+    import tempfile
+
+    if "audio" not in request.files:
+        return jsonify({"error": "No audio file provided"}), 400
+
+    audio_file = request.files["audio"]
+    session_id = request.form.get("session_id", "default_session")
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
+        audio_file.save(tmp.name)
+        tmp_path = tmp.name
+
+    try:
+        # Transcribe with dynamic prompt injection
+        transcript = voice_processor.transcribe(tmp_path, session_id=session_id)
+        os.remove(tmp_path)
+
+        if not transcript.strip():
+            return jsonify({"error": "No speech recognized."}), 400
+
+        # Pass transcript to Agent
+        agent = AuthoringAgent(session_id)
+        response_text = agent.process_message(transcript)
+
+        return jsonify({
+            "result": response_text,
+            "transcript": transcript,
+            "state": agent.state.dict()
+        })
+    except Exception as e:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        return jsonify({"error": str(e)}), 500
 # =============================================================================
 # STATIC FILES & HEALTH
 # =============================================================================

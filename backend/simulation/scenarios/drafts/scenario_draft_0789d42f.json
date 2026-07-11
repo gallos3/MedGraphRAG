@@ -1,0 +1,21 @@
+{
+    "disease": "Hypertension",
+    "audience": "5th-year",
+    "difficulty": "intermediate",
+    "competencies": [
+        "mk_1"
+    ],
+    "learning_objectives": [
+        "lo_1"
+    ],
+    "recommended_evidence_assets": [],
+    "guidelines_used": [
+        "ESC"
+    ],
+    "suggested_scenario_pattern": "Linear",
+    "id": "scenario_draft_0789d42f",
+    "metadata": {
+        "status": "draft",
+        "title": "Hypertension Scenario"
+    }
+}

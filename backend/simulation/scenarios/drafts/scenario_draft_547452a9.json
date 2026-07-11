@@ -1,0 +1,44 @@
+{
+    "id": "scenario_draft_547452a9",
+    "metadata": {
+        "target": {
+            "disease": "hypertension",
+            "competency_id": null,
+            "difficulty": "12-step"
+        },
+        "disease_context": {
+            "name": "hypertension",
+            "error": "Disease not found in knowledge graph",
+            "differential_diagnoses": []
+        },
+        "guideline_context": {
+            "graph_guidelines": [],
+            "rag_excerpts": [
+                "[ehaf193] 2018 ESC/ESH Guidelines for the management of arterial hypertension. Eur Heart J 2018;39:3021–104. https:/doi.org/10.1093/eurheartj/ehy339",
+                "[ehab368] Desormais I, ESC Scientific Document Group. 2018 ESC/ESH Guidelines for the management of arterial hypertension. Eur Heart J2018;39:3021/C0 3104. 5. Knuuti J, Wijns W, Saraste A, Capodanno D, Barbato E, Funck-Brentano C, Prescot E, Storey RF, Deaton C, Cuisset T, Agewall S, Dickstein K, Edvardsen T, Escaned J, Gersh BJ, Svitil P, Gilard M, Hasdai D, Hatala R, Mahfoud F, Masip J, Muneretto C, Valgimigli M, Achenbach S, Bax JJ, ESC Scientific Document Group.",
+                "[ehad192] Society of Hypertension (ESH) Guidelines for the management of arterial hypertension and in the Supplementary data online, Section 2.6.1. 193\n5.4.2. Treatment targets\nRandomized controlled trials have shown the benefit (reduction of stroke, coronary events, and kidney disease) of lowering SBP to 140–150/80–90 mmHg. I C\nSodium–glucose co-transporter-2 inhibitors\nSGLT2 inhibitors with proven CV benefit are recommended in patients with T2DM and ASCVD to reduce CV events, independent of baseline or target HbA1c and independent of concomitant glucose-lowering medication."
+            ]
+        },
+        "pedagogy_context": {},
+        "evidence_assets": [],
+        "prior_scenarios": [],
+        "scenario_patterns": [
+            {
+                "id": "pat_branch_1",
+                "name": "Standard Clinical Funnel",
+                "motif_type": "funnel",
+                "complexity": "medium"
+            }
+        ],
+        "generation_constraints": {
+            "strict_adherence": true,
+            "hallucination_prevention": "Do not introduce diseases, drugs, or exams that are not present in the 'disease' or 'differential_diagnoses' contexts.",
+            "target_difficulty": "12-step",
+            "narrative_tone": "Clinical, objective, and professional",
+            "branching_rules": "Incorrect decision paths must lead to clinically realistic adverse outcomes backed by the pathophysiology of the target disease."
+        },
+        "status": "draft",
+        "title": "hypertension Scenario"
+    },
+    "nodes": []
+}

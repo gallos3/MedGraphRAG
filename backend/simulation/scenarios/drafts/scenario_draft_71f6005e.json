@@ -1,0 +1,393 @@
+{
+  "scenario_id": "scenario_draft_71f6005e",
+  "title": "Hypertension Scenario",
+  "versions": {
+    "scenario_version": "1.0.0",
+    "guideline_version": "1.0",
+    "review_version": "1.0"
+  },
+  "governance": {
+    "validation_status": "draft",
+    "clinical_review": {},
+    "evidence_review": {},
+    "approval_history": []
+  },
+  "educational_framework": {
+    "learning_objectives": [],
+    "competency_mapping": {}
+  },
+  "ground_truth": {},
+  "audit": {
+    "created_by": "Conversational Agent",
+    "created_at": "2026-07-11T02:00:50Z",
+    "edited_by": "Conversational Agent",
+    "edited_at": "2026-07-11T02:00:50Z",
+    "change_reason": "Visual workspace authoring update"
+  },
+  "start_node": "start",
+  "nodes": {
+    "start": {
+      "id": "start",
+      "type": "start",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_proceed": {
+          "text": "Proceed to initial assessment",
+          "next_node": "n1",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n1": {
+      "id": "n1",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n2",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n2": {
+      "id": "n2",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n3",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n3": {
+      "id": "n3",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n4",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n4": {
+      "id": "n4",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n5",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        },
+        "opt_incorrect_critical": {
+          "text": "",
+          "next_node": "n_fail_path",
+          "is_correct": false,
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": -10,
+            "guideline_adherence": -10,
+            "resource_utilization": 0,
+            "time_to_intervention": -10,
+            "communication": 0
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n5": {
+      "id": "n5",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n6",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n6": {
+      "id": "n6",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n7",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n7": {
+      "id": "n7",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n8",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n8": {
+      "id": "n8",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n9",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n9": {
+      "id": "n9",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "n10",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n10": {
+      "id": "n10",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": ""
+      },
+      "options": {
+        "opt_correct": {
+          "text": "",
+          "next_node": "outcome_success",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 10,
+            "patient_safety": 10,
+            "guideline_adherence": 10,
+            "resource_utilization": 10,
+            "time_to_intervention": 10,
+            "communication": 10
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "n_fail_path": {
+      "id": "n_fail_path",
+      "type": "clinical",
+      "question": "",
+      "clinical_state": {
+        "patient_status": "Deteriorating"
+      },
+      "options": {
+        "opt_proceed_fail": {
+          "text": "Acknowledge deterioration",
+          "next_node": "outcome_failure",
+          "is_correct": false,
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "outcome_success": {
+      "id": "outcome_success",
+      "type": "outcome",
+      "question": "Scenario Complete: Success",
+      "clinical_state": {
+        "patient_status": "Stabilized"
+      },
+      "options": {
+        "opt_end": {
+          "text": "End Scenario",
+          "next_node": "END",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    },
+    "outcome_failure": {
+      "id": "outcome_failure",
+      "type": "outcome",
+      "question": "Scenario Complete: Failure",
+      "clinical_state": {
+        "patient_status": "Critical/Adverse Event"
+      },
+      "options": {
+        "opt_end": {
+          "text": "End Scenario",
+          "next_node": "END",
+          "is_correct": true,
+          "scoring": {
+            "diagnostic_accuracy": 0,
+            "patient_safety": 0,
+            "guideline_adherence": 0,
+            "resource_utilization": 0,
+            "time_to_intervention": 0,
+            "communication": 0
+          }
+        }
+      },
+      "competency": "Define hypertension and its risk factors.",
+      "evidence_assets": []
+    }
+  }
+}

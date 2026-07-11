@@ -12,3 +12,36 @@
     linear-gradient(90deg, rgba(255, 0, 0, 0.2) 2px, transparent 2px);
   background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
 }
+
+/* Chat Markdown Overrides */
+.markdown-content {
+  color: #000000 !important;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+.markdown-content p, .markdown-content h1, .markdown-content h2, .markdown-content h3, .markdown-content li, .markdown-content span {
+  color: #111827;
+  white-space: pre-wrap;
+}
+.markdown-content pre, .markdown-content code {
+  background-color: #f1f5f9 !important;
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+  overflow-x: auto;
+}
+.markdown-content pre {
+  padding: 1rem;
+}
+.markdown-content h1, .markdown-content h2, .markdown-content h3 {
+  font-weight: bold;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+.markdown-content ul, .markdown-content ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+.markdown-content li {
+  margin-bottom: 0.25rem;
+}

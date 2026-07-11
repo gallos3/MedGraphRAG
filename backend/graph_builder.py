@@ -130,6 +130,14 @@ def setup_constraints(driver):
         "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Symptom) REQUIRE n.name IS UNIQUE",
         "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Exam) REQUIRE n.name IS UNIQUE",
         "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Guideline) REQUIRE n.source IS UNIQUE",
+        # Phase 3A: Educational and Structural constraints
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Competency) REQUIRE n.competency_id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:LearningObjective) REQUIRE n.objective_id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:EvidenceAsset) REQUIRE n.asset_id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Scenario) REQUIRE n.scenario_id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:ScenarioNode) REQUIRE n.node_id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Framework) REQUIRE n.framework_id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:ScenarioPattern) REQUIRE n.pattern_id IS UNIQUE",
     ]
     with driver.session() as session:
         for c in constraints:

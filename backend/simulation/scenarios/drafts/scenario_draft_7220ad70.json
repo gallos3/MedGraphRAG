@@ -1,0 +1,40 @@
+{
+  "scenario_id": "scenario_draft_7220ad70",
+  "title": "Hypertension Scenario",
+  "versions": {
+    "scenario_version": "1.0.0",
+    "guideline_version": "1.0",
+    "review_version": "1.0"
+  },
+  "governance": {
+    "validation_status": "draft",
+    "clinical_review": {},
+    "evidence_review": {},
+    "approval_history": []
+  },
+  "educational_framework": {
+    "learning_objectives": [],
+    "competency_mapping": {}
+  },
+  "ground_truth": {},
+  "audit": {
+    "created_by": "Conversational Agent",
+    "created_at": "2026-07-11T01:38:54Z",
+    "edited_by": "Conversational Agent",
+    "edited_at": "2026-07-11T01:38:54Z",
+    "change_reason": "Initial creation"
+  },
+  "start_node": "start",
+  "nodes": {
+    "start": {
+      "question": "Start Scenario",
+      "type": "start",
+      "clinical_state": {
+        "patient_status": "Initial Presentation",
+        "mediaUrl": ""
+      },
+      "evidence_assets": [],
+      "options": {}
+    }
+  }
+}

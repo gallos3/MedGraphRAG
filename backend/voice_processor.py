@@ -23,24 +23,45 @@ class MedicalVoiceProcessor:
             
         return cls._instance
 
-    def transcribe(self, audio_path: str) -> str:
-        """
+    def transcribe(self, audio_path: str, session_id: str = None) -> str:
+        \"\"\"
         Transcribes an audio file to text using faster-whisper with medical prompting.
-        """
+        \"\"\"
         if not os.path.exists(audio_path):
-            return ""
+            return \"\"
 
-        print(f"[VOICE] Transcribing: {audio_path}")
+        # Dynamic prompt injection based on AuthoringState
+        dynamic_prompt = self.medical_prompt
+        if session_id:
+            try:
+                from simulation.authoring_agent import get_authoring_state
+                state = get_authoring_state(session_id)
+                if state.constraint_package and state.target_disease:
+                    # Inject disease, symptoms, and drugs from constraint package
+                    terms = [state.target_disease]
+                    if \"disease_context\" in state.constraint_package:
+                        ctx = state.constraint_package[\"disease_context\"]
+                        terms.extend([s[\"name\"] for s in ctx.get(\"symptoms\", [])])
+                        terms.extend([t[\"name\"] for t in ctx.get(\"treatments\", [])])
+                        terms.extend([e[\"name\"] for e in ctx.get(\"exams\", [])])
+                    
+                    if terms:
+                        dynamic_prompt = \"Medical scenario context: \" + \", \".join(set(terms))[:1000] # Whisper prompt limit
+                        print(f\"[VOICE] Using dynamic AuthoringState prompt: {dynamic_prompt}\")
+            except Exception as e:
+                print(f\"[VOICE] Failed to inject dynamic prompt: {e}\")
+
+        print(f\"[VOICE] Transcribing: {audio_path}\")
         segments, info = self.model.transcribe(
             audio_path, 
             beam_size=5,
-            initial_prompt=self.medical_prompt,
-            language="el" # Default to Greek, but Whisper can auto-detect
+            initial_prompt=dynamic_prompt,
+            language=\"el\" # Default to Greek, but Whisper can auto-detect
         )
 
-        full_text = ""
+        full_text = \"\"
         for segment in segments:
-            full_text += segment.text + " "
+            full_text += segment.text + \" \"
 
         return full_text.strip()
 
